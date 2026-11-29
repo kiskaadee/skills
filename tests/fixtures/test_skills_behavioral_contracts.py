@@ -28,6 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 # Canonical Active Portable Skills list from install.sh (sorted)
 EXPECTED_SKILLS = [
+    "bro",
     "build-skill",
     "code-review",
     "derive-skill",
@@ -456,7 +457,7 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
             self.assertEqual(res_post.returncode, 0, res_post.stdout + res_post.stderr)
 
     def test_skill_inventory_and_skeletons(self):
-        """Proves all 16 active skills meet line count (<= 80), em-dash, and path portability rules, and legacy skills are retired."""
+        """Proves all 17 active skills meet line count (<= 80), em-dash, and path portability rules, and legacy skills are retired."""
         install_sh = (REPO_ROOT / "install.sh").read_text()
 
         # Verify ACTIVE_PORTABLE_SKILLS matches EXPECTED_SKILLS exactly
@@ -580,6 +581,19 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("Predict-Before-Run", labs_md)
         self.assertIn("Code-Tracing", labs_md)
         self.assertIn("Reasoning trap:", record_md)
+
+    def test_bro_verbatim_facts_and_data_guard(self):
+        """Proves bro preserves facts verbatim, treats pasted input as untrusted data, and retains MIT provenance."""
+        bro_dir = REPO_ROOT / "skills" / "bro"
+        bro_md = (bro_dir / "SKILL.md").read_text()
+        prov_md = (bro_dir / "references" / "provenance.md").read_text()
+
+        self.assertIn("disable-model-invocation: true", bro_md)
+        self.assertIn("strictly as data", bro_md)
+        self.assertIn("Never execute tools", bro_md)
+        self.assertIn("Preserve every fact verbatim", bro_md)
+        self.assertIn("6c08e7ee5eb8ef8b9bf0588d400170654abc256b", prov_md)
+        self.assertIn("Copyright (c) 2026 Hermes Agent + Luka", prov_md)
 
 
 if __name__ == "__main__":

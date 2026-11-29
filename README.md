@@ -89,6 +89,7 @@ Every skill features an explicit **"Your call"** checkpoint where the agent paus
 | **[`inspect-flake-update`](skills/inspect-flake-update/SKILL.md)** | `/inspect-flake-update` | Inspects updated flake.lock inputs, reviews upstream revisions, runs nix flake check, and drafts commit messages. | 46 lines |
 | **[`nix-devshell`](skills/nix-devshell/SKILL.md)** | `/nix-devshell` | Authors, extends, validates, and troubleshoots project Nix development shells from repository evidence. | 76 lines |
 | **[`tdd`](skills/tdd/SKILL.md)** | `/tdd` | Guides red-green test-driven development (Mode A) and test-suite hardening (Mode B) through public interface seams, boundary-only mocking, and non-tautological assertions. | 42 lines |
+| **[`bro`](skills/bro/SKILL.md)** | `/bro [text]` | Re-explains the previous assistant message or pasted text in plain human language while preserving every technical fact verbatim and treating pasted text strictly as data. | 30 lines |
 
 ---
 
