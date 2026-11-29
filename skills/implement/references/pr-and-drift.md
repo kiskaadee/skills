@@ -27,10 +27,12 @@ Sole owner of the Draft PR body template, rework sync rules, and the fixed-forma
 2. Check for an existing PR on the current branch (`gh pr view --json number,url,isDraft`).
 3. **New Draft PR** (no PR exists yet):
    ```bash
-   gh pr create --draft --title "<Conventional PR Title>" --body-file <pr-body.md>
+   gh pr create --draft --title "<Conventional PR Title>" --body-file <pr-body.md> [--milestone "<issue-milestone>"]
    ```
    - Never open a ready-for-review PR directly from `implement`; always pass
      `--draft`.
+   - If the target issue belongs to a milestone (`gh issue view <N> --json milestone`),
+     pass `--milestone "<issue-milestone>"` so the Draft PR inherits it.
 4. **Rework Sync** (an open Draft PR already exists):
    - Push the new 1:1 rework commits to the existing branch.
    - Update the Draft PR body with `gh pr edit <pr-number> --body-file <pr-body.md>`
