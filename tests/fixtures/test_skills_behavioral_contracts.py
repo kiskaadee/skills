@@ -516,12 +516,14 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("--empty --no-mirror --no-clone", remote_md)
 
     def test_gitea_to_github_archive_precedes_mirror_sync(self):
-        """Proves gitea-to-github renames the archive before attaching the mirror and verifying sync."""
+        """Proves gitea-to-github renames the archive, removes push_mirrors, attaches mirror, and verifies sync."""
         remote_md = (REPO_ROOT / "skills" / "gitea-to-github" / "references" / "remote-and-mirror.md").read_text()
         archive_idx = remote_md.index("-archive-YYYYMMDDHHMMSS")
+        push_mirror_del_idx = remote_md.index("push_mirrors/{remote_name}")
         mirror_idx = remote_md.index("--gitea-mirror")
         sync_idx = remote_md.index("mirror-sync")
-        self.assertLess(archive_idx, mirror_idx, "Archive rename must precede --gitea-mirror attachment")
+        self.assertLess(archive_idx, push_mirror_del_idx, "Archive rename must include push_mirrors cleanup")
+        self.assertLess(push_mirror_del_idx, mirror_idx, "push_mirrors removal must precede --gitea-mirror attachment")
         self.assertLess(mirror_idx, sync_idx, "Mirror attachment must precede mirror-sync verification")
 
     def test_gitea_to_github_ci_workflow_migration(self):

@@ -40,7 +40,7 @@ Detailed procedure for Steps 1, 2, 3, and 7 of `gitea-to-github`.
 
 1. **Ephemeral `/tmp/` Clone:** Apply planned `.github/workflows/`, `README.md` badge updates, and `AGENTS.md` rewrites inside a fresh `/tmp/` clone of `<github-url>`, commit, and push to GitHub before touching Gitea. On resume, skip if the planned updates are already present on GitHub.
 2. **Local Checkout Update:** If a local checkout exists, delegate flipping `origin` to `<github-url>`, resolving any dirty working-tree state, and pulling the migration commit (unless skipped due to colliding local edits) to `git-manager`.
-3. **Archive Rename (100-Char Limit):** Compute UTC timestamp `YYYYMMDDHHMMSS` (`-archive-YYYYMMDDHHMMSS` is 23 chars). Truncate the `<repo>` base name to `<= 77` chars if needed so `<base>-archive-YYYYMMDDHHMMSS` stays within Gitea's 100-char limit, then rename via `PATCH /api/v1/repos/{owner}/{repo}`.
+3. **Archive Rename & Push-Mirror Removal (100-Char Limit):** Compute UTC timestamp `YYYYMMDDHHMMSS` (`-archive-YYYYMMDDHHMMSS` is 23 chars). Truncate the `<repo>` base name to `<= 77` chars if needed so `<base>-archive-YYYYMMDDHHMMSS` stays within Gitea's 100-char limit, then rename via `PATCH /api/v1/repos/{owner}/{repo}`. Immediately query `GET /api/v1/repos/{owner}/{repo}/push_mirrors` on the renamed archive and `DELETE /api/v1/repos/{owner}/{repo}/push_mirrors/{remote_name}` for every existing push mirror so Gitea's 8h mirror cron can never force-push over GitHub.
 4. **Pull Mirror Attachment & Sync Verification:** Attach the Gitea pull mirror (passing private-repo credentials per `new-repo`'s mirror auth contract):
    ```bash
    (cd "$(mktemp -d)" && new-repo --gitea-mirror <github-url> [-p] [--gitea-org <gitea-org>])
