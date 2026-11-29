@@ -346,6 +346,10 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("Phase 3: Human Merge Gate and Closeout", verify_skill)
         self.assertIn("zero\n`todo.txt` cleanup responsibility", verify_skill)
         self.assertIn("Zero `todo.txt` responsibility", closeout)
+        self.assertIn("open_issues == 0", verify_skill)
+        self.assertIn("open_issues == 0", closeout)
+        self.assertIn("Suggested Next Step: /projects", closeout)
+        self.assertIn("Suggested Next Step: /implement #<next-ready>", closeout)
 
         self.assertIn("cr-review-meta", qa)
         self.assertIn("verdict=ready", qa)

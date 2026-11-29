@@ -46,8 +46,9 @@ manual PR fallback; route to `implement` if none exists). `verify` has zero
    authorization. On approval: merge the PR, execute `Review -> Completed`
    directly via `issue.projectItems` per
    [github-projects-v2.md](../projects/references/github-projects-v2.md), and
-   chain `reconcile-docs` + `projects` when `Contract Drift` != `none`. On
-   rejection: run `gh pr ready --undo` and move `Review -> Work in Progress`.
+   route post-merge (`reconcile-docs` on drift, `projects` if milestone finished or
+   `Ready` is empty, else `implement #<next-ready>`). On rejection: run
+   `gh pr ready --undo` and move `Review -> Work in Progress`.
 4. **Explicit Draft PR Abort (on request only).** Only when explicitly invoked
    to close an abandoned/superseded Draft PR, skip Steps 1-3 and follow the
    abort path in
@@ -68,8 +69,9 @@ manual PR fallback; route to `implement` if none exists). `verify` has zero
 
 ## Hands off to
 - `code-review`: missing, stale, or `needs_rework` `cr-review-meta` (`Suggested Next Step: /code-review`).
-- `implement`: QA or CI requires code fixes (`Suggested Next Step: /implement #<issue>`).
 - `diagnose`: opaque CI or runtime failure (`Suggested Next Step: /diagnose`).
-- `reconcile-docs` and `projects`: post-merge when `Contract Drift` != `none` (`Suggested Next Step: /reconcile-docs`).
+- `reconcile-docs`: post-merge when `Contract Drift` != `none` (`Suggested Next Step: /reconcile-docs`).
+- `projects`: post-merge when the PR's milestone reaches `open_issues == 0` or `Ready` is empty (`Suggested Next Step: /projects`).
+- `implement`: QA/CI fixes (`Suggested Next Step: /implement #<issue>`) or next `Ready` slice after clean closeout.
 - Emit one outcome-matched `Suggested Next Step:` on standalone turns; suppress
   when delegated per [skeleton.md](../build-skill/references/skeleton.md).

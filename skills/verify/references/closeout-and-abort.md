@@ -85,14 +85,20 @@ explicit merge authorization.
    mutation fails (network/API error), report the partial state clearly.
    Re-running `verify` Phase 3 board closeout or `projects` reconciliation
    safely moves the stranded card `Review -> Completed` without re-merging.
-4. **Contract Drift chaining**: Read the fixed-format `Contract Drift:` line
-   from the PR body per
+4. **Post-merge routing (`Contract Drift`, milestone completion, and `Ready` check):**
+   Read the fixed-format `Contract Drift:` line from the PR body per
    [pr-and-drift.md](../../implement/references/pr-and-drift.md):
-   - If `Contract Drift: none`: closeout is complete; recommend next ready slice
-     via `projects` or `implement` if applicable.
    - If `Contract Drift` != `none`: chain `reconcile-docs` first to update
      canonical docs (`ARCHITECTURE.md`, `ROADMAP.md`, `docs/designs/*.md`),
-     followed by `projects` to align downstream issues and milestones.
+     followed by `projects` (`Suggested Next Step: /reconcile-docs`).
+   - Else check the PR's milestone (`gh api repos/{owner}/{repo}/milestones/{n}`
+     `open_issues == 0`) and the Projects v2 `Ready` column count:
+     - If the milestone now has `open_issues == 0` or `Ready` is empty: surface
+       the completed milestone / empty `Ready` queue and emit
+       `Suggested Next Step: /projects` so `projects` can close the milestone
+       and propose unlocked `Backlog` items for human-confirmed promotion.
+     - Else (an unblocked slice is already in `Ready`): emit
+       `Suggested Next Step: /implement #<next-ready>`.
 
 ### 3b. On Human Rejection Rollback (`Review -> Work in Progress`)
 If the human owner rejects the merge or requests rework:
