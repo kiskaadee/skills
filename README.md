@@ -173,6 +173,8 @@ Validates:
 4. **80 lines maximum for `SKILL.md`.** Deep templates and authoring specs live in `references/`.
 5. **Human ownership of critical decisions.** The AI investigates, drafts, and proposes; the human approves the architecture, branch merges/releases, and document destinations.
 
+For long-term design principles guiding automated delivery and verification extensions (separate from `learning` mode), see [Delivery Architecture Pragma](docs/knowledge/delivery-pragma.md).
+
 ---
 
 ## License
