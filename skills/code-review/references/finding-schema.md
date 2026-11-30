@@ -140,7 +140,7 @@ Write temporary scratch files outside the repository tree (for example under `/t
 }
 ```
 
-- `findings[]` is required (may be `[]` on a clean `Ready` pass). Each finding requires non-empty strings `severity`, `title`, and `body`.
+- `findings[]` is required (may be `[]` on a clean `Ready` pass). Each finding requires non-empty strings `severity`, `title`, and `body`. Always wrap HTML/XML snippets in backticks (for example `` `<a href="/">` ``) inside `title` and `body` so GitHub renders them literally instead of parsing or stripping them as HTML.
 - `path`, `line`, and `side` (`"LEFT"` for deleted lines in the diff, `"RIGHT"` for added, modified, or context lines) are validated against `--diff`. Any finding that is cross-file (`path: null`), targets a missing file, or falls outside a diff hunk is automatically moved into `### Findings (Unanchored / Cross-File)` in the review `body` to prevent GitHub `422 Unprocessable Entity` errors.
 - `rv_checks[]` (optional) renders inside a collapsible `<details>` block in the review `body` so `verify` can recover all `RV-*` checks in a fresh session.
 - `triage_closures[]` (optional) renders a `### Triage Summary` section recording Exit B (`Promoted to #<N>`) and Exit C (`Dismissed: <reason>`) closures on a superseding `Ready` review.

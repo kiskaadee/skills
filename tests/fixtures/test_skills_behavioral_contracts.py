@@ -89,6 +89,7 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("Exit B", cr_schema)
         self.assertIn("Exit C", cr_schema)
         self.assertIn("resolveReviewThread", cr_schema)
+        self.assertIn("wrap HTML/XML snippets in backticks", cr_schema)
         self.assertNotIn("Accepted Trade-off", cr_text)
 
         impl_pr = (REPO_ROOT / "skills" / "implement" / "references" / "pr-and-drift.md").read_text()
