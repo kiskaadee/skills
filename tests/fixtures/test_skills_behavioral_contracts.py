@@ -327,6 +327,12 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         for timeout_tier in ("60s", "180s", "600s"):
             self.assertIn(timeout_tier, roles)
 
+        impl_skill = (REPO_ROOT / "skills" / "implement" / "SKILL.md").read_text()
+        self.assertIn("Plan & Seam Approval Gate", impl_skill)
+        self.assertIn("Plan & Seam Approval Gate", roles)
+        self.assertIn("Mermaid", roles)
+        self.assertIn("--execute", roles)
+
     def test_code_review_build_review_and_metadata_contract(self):
         """Proves code-review integrates build_review.py, monotonic CR-XX, cr-review-meta verdict, RV-* body checks, and local no-PR notice."""
         build_script = REPO_ROOT / "skills" / "code-review" / "scripts" / "build_review.py"

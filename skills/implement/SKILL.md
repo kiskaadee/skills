@@ -33,15 +33,16 @@ publishing).
    non-`main` branch or worktree via `git-manager`, and move the issue card
    `Ready -> Work in Progress` per
    [github-projects-v2.md](../projects/references/github-projects-v2.md).
-2. **Step 1 delta-test decomposition.** Before decomposing tasks or spawning
-   workers, read
+2. **Step 1 delta-test decomposition and approval gate.** Read
    [references/decomposition-and-roles.md](references/decomposition-and-roles.md).
-   Inspect existing tests on affected seams (`covered`, `partial/weak`,
-   `missing`). Auto-skip Step 1 for trivial `<= 2`-file localized fixes with no
-   new test seam. If `--dry-run`, print the plan and halt with zero mutations.
-   Otherwise write slice tasks directly in plain `todo.txt` format inside
+   Classify affected seams (`covered`, `partial/weak`, `missing`). Auto-skip
+   for `<= 2`-file localized rework with no new test seam. If `--dry-run`, print
+   and halt with zero mutations. Otherwise present the
+   **Plan & Seam Approval Gate** (seams, invariants, tasks, Mermaid loop) and
+   pause for approval, feedback, or questions (unless `--execute` or fast path),
+   then write tasks to
    `$(git rev-parse --git-common-dir)/implement-state/<branch_slug>.txt`
-   without invoking `tuxedo`.
+   without `tuxedo`.
 3. **Adaptive execution loop.** Dispatch subagents with embedded OS-level
    non-interactive timeout wrapping (`1-worker` fast path for auto-skipped
    trivial fixes, or `test-writer` -> `code-writer` with 3-4 task worker
@@ -55,6 +56,7 @@ publishing).
    board card in `Work in Progress`.
 
 ## Your call
+- **Plan & seam approval**: approve, revise, or question the decomposed plan, invariants, and Mermaid loop before workers spawn.
 - **Branch adoption (`ADOPTABLE_DIFF`) or re-branching (`WRONG_BASE`)**: confirm
   how to handle existing working-tree changes or diverged branches.
 - **Deadlock escalation**: resolve 2-turn `test-writer`/`code-writer` deadlocks

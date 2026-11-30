@@ -18,10 +18,24 @@ each affected seam into one of three states:
 | `partial/weak (harden)` | Tests touch the seam but miss edge cases, error paths, or falsifiable assertions. | `test-writer` hardens tests first (observing failure on missing behavior), then `code-writer` satisfies them. |
 | `missing (new Red test)` | No test covers the new behavior or bug reproduction. | `test-writer` writes a new failing Red test first, then `code-writer` implements the minimal Green fix. |
 
-Record the resulting ordered deliverables directly in
+Record the resulting ordered deliverables in
 `$(git rev-parse --git-common-dir)/implement-state/<branch_slug>.txt` per
-[preflight.md](preflight.md) (unless `--dry-run` is active or the fast path
-applies).
+[preflight.md](preflight.md) after gate approval (unless `--dry-run` is active
+or the fast path applies).
+
+### Plan & Seam Approval Gate
+Before spawning workers or writing `"$state_file"`, present the decomposed plan
+and pause for human input (auto-skipped only for the Section 2 `<= 2`-file
+localized `code-review` rework fast path or explicit `--execute`):
+1. **Classified seams & locked invariants:** List each affected seam
+   (`covered`, `partial/weak`, `missing`), key invariants, and ordered
+   deliverables (`test-writer` -> `code-writer`).
+2. **Mermaid execution -> verification loop:** Display a compact `flowchart LR`
+   showing task order, test/verification checks, and rework loops.
+3. **Human response handling:**
+   - **Feedback:** Revise the plan/invariants and re-present before mutating.
+   - **Questions:** Clarify intent, invariants, or testing strategy in prose.
+   - **Approval:** Write `"$state_file"` and start Step 3 worker execution.
 
 ---
 
