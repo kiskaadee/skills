@@ -48,13 +48,13 @@ commits, or mutate GitHub Projects v2 board cards.
 5. **Determine verdict and publish on open GitHub PRs.** Apply [axes](references/axes.md)
    (`Needs Rework`, `Blocked`, `Pending Triage`, `Ready`). Verify GitHub repo via
    `gh repo view --json url` and check for an open PR on `HEAD`. Whenever an open
-   GitHub PR exists (standalone or delegated), build the payload via
-   `skills/code-review/scripts/build_review.py --input ... --diff ... --reviews ... --comments ... --head-sha <sha> --verdict <ready|needs_rework>`
-   and pipe stdout to `gh api repos/{owner}/{repo}/pulls/{n}/reviews --input -`.
-   Handle exit `2` (duplicate `(head_sha, verdict)` skip) and exit `1`
-   (`3-rework-cycle cap` escalation). When no open PR exists or in local-only mode,
-   skip publishing and explicitly state in output that no open PR was found and
-   findings are reported locally.
+   GitHub PR exists (standalone or delegated), resolve verified-fixed or
+   triaged `CR-XX` threads per [finding-schema](references/finding-schema.md),
+   build the payload via `skills/code-review/scripts/build_review.py`
+   (`--input`, `--diff`, `--reviews`, `--comments`, `--head-sha`, `--verdict`),
+   and pipe to `gh api repos/{owner}/{repo}/pulls/{n}/reviews --input -`.
+   Handle exit `2` (duplicate `(head_sha, verdict)` skip) and exit `1` (`3-rework-cycle cap`).
+   If no open PR exists or in local-only mode, state no open PR was found and report locally.
 
 ## Your call
 - **Triaging findings (3 exits before `Ready`)**: choose Exit A (fix in-branch),

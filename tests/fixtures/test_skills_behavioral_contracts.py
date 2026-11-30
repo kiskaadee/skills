@@ -88,7 +88,12 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("Exit A", cr_schema)
         self.assertIn("Exit B", cr_schema)
         self.assertIn("Exit C", cr_schema)
+        self.assertIn("resolveReviewThread", cr_schema)
         self.assertNotIn("Accepted Trade-off", cr_text)
+
+        impl_pr = (REPO_ROOT / "skills" / "implement" / "references" / "pr-and-drift.md").read_text()
+        self.assertIn("never publishes PR reviews", impl_pr)
+        self.assertIn("resolveReviewThread", impl_pr)
         self.assertIn("read-only regarding the codebase", cr_schema)
         self.assertIn('"event": "COMMENT"', cr_schema)
         self.assertIn('"commit_id": "<head_sha>"', cr_schema)

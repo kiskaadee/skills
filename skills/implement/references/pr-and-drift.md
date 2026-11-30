@@ -12,8 +12,10 @@ Sole owner of the Draft PR body template, rework sync rules, and the fixed-forma
   move the card to `Review` here; `verify` owns `Work in Progress -> Review`
   when promoting the PR with `gh pr ready` per
   [planning-contract.md](../../projects/references/planning-contract.md).
-- **No PR review comments**: `implement` never publishes PR reviews or inline
-  review comments. `code-review` is the sole owner of PR review publishing.
+- **No PR review comments or self-resolution**: `implement` reads unresolved
+  `CR-XX` findings/threads as rework input, but never publishes PR reviews,
+  inline comments, or `resolveReviewThread` calls.
+  `code-review` is the sole owner of PR review publishing and thread resolution.
 - **Checkpoint cleanup**: Immediately after the Draft PR is opened or synced,
   delete `"$state_file"`
   (`$(git rev-parse --git-common-dir)/implement-state/<branch_slug>.txt`) per
@@ -34,7 +36,10 @@ Sole owner of the Draft PR body template, rework sync rules, and the fixed-forma
    - If the target issue belongs to a milestone (`gh issue view <N> --json milestone`),
      pass `--milestone "<issue-milestone>"` so the Draft PR inherits it.
 4. **Rework Sync** (an open Draft PR already exists):
-   - Push the new 1:1 rework commits to the existing branch.
+   - Fetch unresolved `CR-XX` review findings/threads from the Draft PR as
+     rework tasks.
+   - Push the new 1:1 rework commits to the existing branch (leave PR review
+     threads unresolved for `code-review` to verify and resolve on re-review).
    - Update the Draft PR body with `gh pr edit <pr-number> --body-file <pr-body.md>`
      whenever scope, verification commands, linked issues, or the
      `Contract Drift` status changed.

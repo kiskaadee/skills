@@ -188,3 +188,30 @@ rm -rf "$scratch"
 
 - `build_review.py` always emits `"event": "COMMENT"` pinned to `"commit_id": "<head_sha>"`. Never emit `APPROVE` or `REQUEST_CHANGES`: merge authority stays with the human owner.
 - Record the returned review `id` and `html_url` in the final review summary.
+
+### Resolving Verified `CR-XX` Threads (Re-Review)
+
+On a re-review pass over an open PR, `code-review` owns closing prior inline `CR-XX` threads once verified:
+1. **Verify before resolving:** Confirm on the current `head_sha` that a prior `CR-XX` finding is fixed in code/tests (Exit A) or closed via recorded Exit B/C `triage_closures[]`. Never resolve a thread whose defect still exists or has not been checked on the new `head_sha`.
+2. **Query unresolved threads:**
+   ```bash
+   gh api graphql -f query='
+     query($owner:String!, $repo:String!, $pr:Int!) {
+       repository(owner:$owner, name:$repo) {
+         pullRequest(number:$pr) {
+           reviewThreads(first:100) {
+             nodes { id isResolved comments(first:1) { nodes { body } } }
+           }
+         }
+       }
+     }' -F owner="$owner" -F repo="$repo" -F pr="$pr_num"
+   ```
+3. **Resolve verified threads:** For each matching unresolved `threadId` (`isResolved == false`) whose `CR-XX` finding is verified fixed or closed via Exit B/C:
+   ```bash
+   gh api graphql -f query='
+     mutation($id:ID!) {
+       resolveReviewThread(input:{threadId:$id}) {
+         thread { id isResolved }
+       }
+     }' -F id="$thread_id"
+   ```
