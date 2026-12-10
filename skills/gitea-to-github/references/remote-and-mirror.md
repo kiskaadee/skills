@@ -12,7 +12,7 @@ Detailed procedure for Steps 1, 2, 3, and 7 of `gitea-to-github`.
    - If `empty: true` (0 commits), classify as `empty` and skip git ref pushes and `/tmp/` clone commits.
 4. **Git LFS Fail-Fast:** Check `git lfs ls-files` (or `.gitattributes` `filter=lfs`). If LFS objects exist, fail fast and skip migration.
 5. **Dirty Local Path Check:** If a local checkout exists, run `git status --porcelain -- AGENTS.md .gitea/workflows/`. If uncommitted edits exist on those paths, prompt the user to commit or stash them via `git-manager` first, or continue via the `/tmp/` clone and skip the post-swap local `git pull`.
-6. **Visibility Mapping:** Map Gitea `public` -> GitHub `public`, `private` -> GitHub `private`, and `internal` -> GitHub `private` (emitting an explicit warning). If the target GitHub repo already exists as `private`, update the Gitea repo to `private` before mirroring.
+6. **Visibility Mapping:** Map Gitea `public` -> GitHub `public`, `private` -> GitHub `private`, and `internal` -> GitHub `private` (emitting an explicit warning).
 
 ## 2. Pre-Migration Backup & Open PR Gate
 
@@ -36,14 +36,8 @@ Detailed procedure for Steps 1, 2, 3, and 7 of `gitea-to-github`.
    ```
    Set GitHub's default branch to match Gitea's and verify `HEAD`, branch list, and tag list align.
 
-## 4. Ephemeral `/tmp/` Commit, Archive Rename & Pull Mirror Swap
+## 4. Ephemeral `/tmp/` Commit, Local Flip & Optional Gitea Archive
 
-1. **Ephemeral `/tmp/` Clone:** Apply planned `.github/workflows/`, `README.md` badge updates, and `AGENTS.md` rewrites inside a fresh `/tmp/` clone of `<github-url>`, commit, and push to GitHub before touching Gitea. On resume, skip if the planned updates are already present on GitHub.
+1. **Ephemeral `/tmp/` Clone:** Apply planned `.github/workflows/`, `README.md` badge updates, and `AGENTS.md` rewrites inside a fresh `/tmp/` clone of `<github-url>`, commit, and push to GitHub before modifying Gitea. On resume, skip if the planned updates are already present on GitHub.
 2. **Local Checkout Update:** If a local checkout exists, delegate flipping `origin` to `<github-url>`, resolving any dirty working-tree state, and pulling the migration commit (unless skipped due to colliding local edits) to `git-manager`.
-3. **Archive Rename & Push-Mirror Removal (100-Char Limit):** Compute UTC timestamp `YYYYMMDDHHMMSS` (`-archive-YYYYMMDDHHMMSS` is 23 chars). Truncate the `<repo>` base name to `<= 77` chars if needed so `<base>-archive-YYYYMMDDHHMMSS` stays within Gitea's 100-char limit, then rename via `PATCH /api/v1/repos/{owner}/{repo}`. Immediately query `GET /api/v1/repos/{owner}/{repo}/push_mirrors` on the renamed archive and `DELETE /api/v1/repos/{owner}/{repo}/push_mirrors/{remote_name}` for every existing push mirror so Gitea's 8h mirror cron can never force-push over GitHub.
-4. **Pull Mirror Attachment & Sync Verification:** Attach the Gitea pull mirror (passing private-repo credentials per `new-repo`'s mirror auth contract):
-   ```bash
-   (cd "$(mktemp -d)" && new-repo --gitea-mirror <github-url> [-p] [--gitea-org <gitea-org>])
-   ```
-   Trigger `POST /api/v1/repos/{owner}/{repo}/mirror-sync`, then poll `GET /api/v1/repos/{owner}/{repo}` and compare Gitea's default-branch commit SHA against GitHub's default-branch SHA every `3s` up to a `60s` timeout.
-5. **Destructive Archive Deletion Gate:** Only after SHA parity is confirmed, ask for explicit user confirmation before deleting `<base>-archive-YYYYMMDDHHMMSS`.
+3. **Verify GitHub Parity & Clean Up Gitea:** Confirm GitHub `HEAD`, branches, and tags match the Gitea refs pushed in Section 3. If retiring the Gitea repo, disable any existing push mirrors (`GET/DELETE /api/v1/repos/{owner}/{repo}/push_mirrors`), and only archive/rename (`<base>-archive-YYYYMMDDHHMMSS`, `<= 77`-char base) or delete the Gitea repository after explicit user confirmation.

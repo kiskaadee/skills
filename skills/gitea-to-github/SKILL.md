@@ -2,16 +2,16 @@
 name: gitea-to-github
 description: >-
   Migrates standalone repositories or Gitea organizations from self-hosted Gitea
-  to GitHub, converting each Gitea repo into a pull mirror. Use when migrating
-  a Gitea repo or org, translating .gitea/workflows/ CI to GitHub Actions, or
-  updating legacy Gitea AGENTS.md contracts to GitHub Projects v2.
+  to GitHub. Use when migrating a Gitea repo or org, translating
+  .gitea/workflows/ CI to GitHub Actions, or updating legacy Gitea AGENTS.md
+  contracts to GitHub Projects v2.
 disable-model-invocation: true
 ---
 
 # Gitea to GitHub
 
 ## Use when
-- Migrating a standalone Gitea repository or `--org <gitea-org>` to GitHub primary with a Gitea pull mirror.
+- Migrating a standalone Gitea repository or `--org <gitea-org>` to GitHub.
 - Translating `.gitea/workflows/` to `.github/workflows/` and legacy `AGENTS.md` contracts to `project_number: <int>`.
 - Not for ad-hoc Gitea operations outside migration: use `gt-usage`.
 - Not for ongoing GitHub planning or slice execution: use `projects` or `implement`.
@@ -23,16 +23,16 @@ disable-model-invocation: true
 4. **Conditional Projects v2 onboarding.** Only if a legacy Gitea board or contract exists (or user opts in during dry-run), create or link the 5-column Projects v2 board via `../projects/references/github-projects-v2.md`.
 5. **Translate CI and `AGENTS.md` in `/tmp/`.** Read [references/ci-and-contracts.md](references/ci-and-contracts.md). Skip if planned updates already exist on GitHub; otherwise translate `.gitea/workflows/` to `.github/workflows/`, rewrite `README.md` badges, warn on non-`GITEA_TOKEN` secrets, and rewrite legacy `AGENTS.md` to `project_number: <int>` in an ephemeral `/tmp/` clone and push.
 6. **Migrate milestones and open issues.** Sync open milestones and curated open issues idempotently using `<!-- gitea-origin: <gitea-host>/<owner>/<repo>#<number> -->` markers.
-7. **Flip local `origin`, archive, and mirror.** If a local checkout exists, delegate `origin` flip and `git pull` to `git-manager`. Rename Gitea repo to `<repo>-archive-YYYYMMDDHHMMSS` (`<= 77`-char base), attach pull mirror via `new-repo --gitea-mirror`, verify SHA parity within `60s`, and delete the archive only after explicit confirmation.
+7. **Flip local `origin` and archive Gitea.** If a local checkout exists, delegate `origin` flip and `git pull` to `git-manager`. Verify GitHub ref/SHA parity against Gitea, optionally rename/archive the Gitea repo (`<repo>-archive-YYYYMMDDHHMMSS`, `<= 77`-char base), and delete any Gitea repository only after explicit confirmation.
 
 ## Your call
 - Dry-run approval, `--org` selection/overrides, and any `archived: true` unarchive decision.
 - Per-PR resolution for open Gitea PRs and per-issue curation.
 - Opt-in to `self-hosted` runners (`private` repos only) or conditional Projects v2 board creation.
-- Explicit confirmation before deleting `<repo>-archive-YYYYMMDDHHMMSS`.
+- Explicit confirmation before archiving or deleting the source Gitea repository.
 
 ## Done when
-- GitHub has all refs, planned `.github/workflows/` and `AGENTS.md` updates, and curated issues/milestones, and Gitea pull-mirror SHA parity is verified.
+- GitHub has all refs, planned `.github/workflows/` and `AGENTS.md` updates, and curated issues/milestones, and local `origin` points to GitHub.
 
 ## Hands off to
 - `git-manager`: local `origin` remote flip, dirty working-tree resolution, and `git pull`.

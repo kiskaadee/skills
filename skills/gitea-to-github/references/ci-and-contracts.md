@@ -1,6 +1,6 @@
 # CI Workflow & Planning Contract Migration
 
-Detailed procedure for Step 5 of `gitea-to-github`. All edits run inside an ephemeral `/tmp/` clone of the newly pushed GitHub repository before Gitea pull-mirror attachment.
+Detailed procedure for Step 5 of `gitea-to-github`. All edits run inside an ephemeral `/tmp/` clone of the newly pushed GitHub repository.
 
 ## 1. Resume Guard
 
@@ -25,4 +25,4 @@ Before modifying files in `/tmp/`, inspect the GitHub default branch:
 
 1. **Detect Legacy Contracts:** Inspect repo `AGENTS.md` for legacy `gitea-plan` fields (Gitea `project_id`, `{Backlog..Completed -> column_id}` maps, hex colors, or `gitea-plan` sync rules).
 2. **Rewrite to State-Free Schema:** Propose rewriting legacy planning sections to the state-free `project_number: <int>` contract defined in `../../projects/references/planning-contract.md` (when a Projects v2 board was created/linked in Step 4, or remove stale Gitea board IDs for `Small`-tier boardless repos).
-3. **Commit & Push:** Commit translated `.github/workflows/`, updated `README.md` badges, and rewritten `AGENTS.md` in the `/tmp/` clone and push to GitHub before Step 7 creates the Gitea pull mirror.
+3. **Commit & Push:** Commit translated `.github/workflows/`, updated `README.md` badges, and rewritten `AGENTS.md` in the `/tmp/` clone and push to GitHub.
