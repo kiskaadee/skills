@@ -3,34 +3,73 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TARGET_DIR="${TARGET:-$HOME/.gemini/config/skills}"
-PROFILE_TARGET="${PROFILE_TARGET:-$HOME/.gemini/config/AGENTS.md}"
-AGENTS_DIR_TARGET="${AGENTS_DIR_TARGET:-$HOME/.gemini/config/agents}"
+TARGET_EXPLICIT=0
+if [[ -n "${TARGET:-}" ]]; then
+  TARGET_EXPLICIT=1
+fi
+TARGET_DIR="${TARGET:-}"
+PROFILE_TARGET_ENV="${PROFILE_TARGET:-}"
+AGENTS_DIR_TARGET_ENV="${AGENTS_DIR_TARGET:-}"
+HARNESS="all"
 MODE="link"
 CHECK_ONLY=0
+
+usage() {
+  echo "Usage: ./install.sh [--mode link|copy] [--harness all|antigravity|opencode] [--target DIR] [check]" >&2
+}
+
+require_arg() {
+  if [[ "$1" -lt 2 ]]; then
+    echo "Missing value for option: $2" >&2
+    usage
+    exit 1
+  fi
+}
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --mode)
+      require_arg "$#" "$1"
       MODE="$2"
       shift 2
       ;;
+    --harness)
+      require_arg "$#" "$1"
+      HARNESS="$2"
+      shift 2
+      ;;
     --target)
+      require_arg "$#" "$1"
       TARGET_DIR="$2"
+      TARGET_EXPLICIT=1
       shift 2
       ;;
     check|--check)
       CHECK_ONLY=1
       shift
       ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
     *)
       echo "Unknown option: $1" >&2
-      echo "Usage: ./install.sh [--mode link|copy] [--target DIR] [check]" >&2
+      usage
       exit 1
       ;;
   esac
 done
+
+if [[ "$MODE" != "link" && "$MODE" != "copy" ]]; then
+  echo "Invalid --mode: $MODE (expected 'link' or 'copy')" >&2
+  exit 1
+fi
+
+if [[ "$HARNESS" != "all" && "$HARNESS" != "antigravity" && "$HARNESS" != "opencode" ]]; then
+  echo "Invalid --harness: $HARNESS (expected 'all', 'antigravity', or 'opencode')" >&2
+  exit 1
+fi
 
 # Active skills to install
 ACTIVE_PORTABLE_SKILLS=(bro build-skill code-review derive-skill diagnose document git-manager gitea-to-github gt-usage implement inspect-flake-update nix-devshell practice projects reconcile-docs tdd verify)
@@ -49,33 +88,34 @@ check_prerequisites() {
   return "$status"
 }
 
-echo "=== Target: $TARGET_DIR (mode: $MODE) ==="
+check_target() {
+  local target_dir="$1"
+  local agents_dir_target="$2"
+  local missing=0
 
-check_prerequisites
-
-if [[ "$CHECK_ONLY" -eq 1 ]]; then
+  echo "=== Target: $target_dir (mode: $MODE) ==="
   echo "Checking installation state..."
-  missing=0
+
   for s in "${ACTIVE_PORTABLE_SKILLS[@]}"; do
-    if [[ ! -e "$TARGET_DIR/$s" ]]; then
+    if [[ ! -e "$target_dir/$s" ]]; then
       echo "  [MISSING] $s"
       missing=$((missing + 1))
     fi
   done
   for s in "${ACTIVE_EXTENSION_SKILLS[@]}"; do
-    if [[ ! -e "$TARGET_DIR/$s" ]]; then
+    if [[ ! -e "$target_dir/$s" ]]; then
       echo "  [MISSING] $s (extension)"
       missing=$((missing + 1))
     fi
   done
   for obs in "${OBSOLETE_SKILLS[@]}"; do
-    if [[ -e "$TARGET_DIR/$obs" || -L "$TARGET_DIR/$obs" ]]; then
+    if [[ -e "$target_dir/$obs" || -L "$target_dir/$obs" ]]; then
       echo "  [OBSOLETE PRESENT] $obs"
       missing=$((missing + 1))
     fi
   done
   for a in "${OBSOLETE_AGENTS[@]}"; do
-    if [[ -e "$AGENTS_DIR_TARGET/$a" || -L "$AGENTS_DIR_TARGET/$a" ]]; then
+    if [[ -e "$agents_dir_target/$a" || -L "$agents_dir_target/$a" ]]; then
       echo "  [OBSOLETE PRESENT] agent: $a"
       missing=$((missing + 1))
     fi
@@ -83,180 +123,203 @@ if [[ "$CHECK_ONLY" -eq 1 ]]; then
   if [[ -d "$SCRIPT_DIR/profile/agents" ]]; then
     for a in "$SCRIPT_DIR/profile/agents"/*.md; do
       [[ -e "$a" ]] || continue
+      local aname
       aname="$(basename "$a")"
-      if [[ ! -e "$AGENTS_DIR_TARGET/$aname" ]]; then
+      if [[ ! -e "$agents_dir_target/$aname" ]]; then
         echo "  [MISSING] agent: $aname"
         missing=$((missing + 1))
       fi
     done
   fi
+
   if [[ "$missing" -eq 0 ]]; then
     echo "All active skills are present."
-    exit 0
+    return 0
   fi
-  exit 1
-fi
-
-# Prepare backup directory timestamp if needed
-BACKUP_DIR="${TARGET_DIR}.backup-$(date +%Y%m%d%H%M%S)"
-backed_up=0
+  return 1
+}
 
 backup_if_exists() {
   local path="$1"
+  local backup_dir="$2"
   if [[ -e "$path" || -L "$path" ]]; then
     if [[ "$backed_up" -eq 0 ]]; then
-      mkdir -p "$BACKUP_DIR"
+      mkdir -p "$backup_dir"
       backed_up=1
     fi
-    mv "$path" "$BACKUP_DIR/"
-    echo "  [BACKUP] $(basename "$path") -> $BACKUP_DIR/"
+    mv "$path" "$backup_dir/"
+    echo "  [BACKUP] $(basename "$path") -> $backup_dir/"
   fi
 }
 
-mkdir -p "$TARGET_DIR"
+install_dir_entry() {
+  local src="$1"
+  local dest="$2"
+  local label="$3"
+  local backup_dir="$4"
 
-# Clean up obsolete skills
-for obs in "${OBSOLETE_SKILLS[@]}"; do
-  if [[ -e "$TARGET_DIR/$obs" || -L "$TARGET_DIR/$obs" ]]; then
-    backup_if_exists "$TARGET_DIR/$obs"
-  fi
-done
-
-# Clean up obsolete agent personas
-for a in "${OBSOLETE_AGENTS[@]}"; do
-  if [[ -e "$AGENTS_DIR_TARGET/$a" || -L "$AGENTS_DIR_TARGET/$a" ]]; then
-    backup_if_exists "$AGENTS_DIR_TARGET/$a"
-  fi
-done
-
-# Prune repo-scoped dangling symlinks in target directory
-for entry in "$TARGET_DIR"/*; do
-  if [[ -L "$entry" && ! -e "$entry" ]]; then
-    link_target="$(readlink "$entry")"
-    case "$link_target" in
-      "$SCRIPT_DIR/skills/"*)
-        rm -f "$entry"
-        echo "  [PRUNED] dangling symlink $(basename "$entry") -> $link_target"
-        ;;
-    esac
-  fi
-done
-
-# Install portable skills
-for s in "${ACTIVE_PORTABLE_SKILLS[@]}"; do
-  src="$SCRIPT_DIR/skills/$s"
-  dest="$TARGET_DIR/$s"
-
-  # Backup existing if it's not a symlink pointing to the right source
   if [[ -L "$dest" ]]; then
+    local target_link
     target_link="$(readlink "$dest")"
     if [[ "$target_link" != "$src" ]]; then
       rm -f "$dest"
     fi
   elif [[ -d "$dest" ]]; then
-    backup_if_exists "$dest"
+    backup_if_exists "$dest" "$backup_dir"
   fi
 
   if [[ "$MODE" == "link" ]]; then
     ln -sfn "$src" "$dest"
-    echo "  [LINKED] $s -> $dest"
-  elif [[ "$MODE" == "copy" ]]; then
+    echo "  [LINKED] $label -> $dest"
+  else
     mkdir -p "$dest"
     rsync -a --delete "$src/" "$dest/"
     echo "$SCRIPT_DIR@$(git -C "$SCRIPT_DIR" rev-parse HEAD 2>/dev/null || echo unknown)" > "$dest/.managed-by-skills-repo"
-    echo "  [COPIED] $s -> $dest"
+    echo "  [COPIED] $label -> $dest"
   fi
-done
+}
 
-# Install extension skills
-for s in "${ACTIVE_EXTENSION_SKILLS[@]}"; do
-  src="$SCRIPT_DIR/extensions/$s"
-  dest="$TARGET_DIR/$s"
+install_file_entry() {
+  local src="$1"
+  local dest="$2"
+  local label="$3"
+  local backup_dir="$4"
 
   if [[ -L "$dest" ]]; then
+    local target_link
     target_link="$(readlink "$dest")"
     if [[ "$target_link" != "$src" ]]; then
       rm -f "$dest"
     fi
-  elif [[ -d "$dest" ]]; then
-    backup_if_exists "$dest"
+  elif [[ -f "$dest" ]]; then
+    backup_if_exists "$dest" "$backup_dir"
   fi
 
   if [[ "$MODE" == "link" ]]; then
     ln -sfn "$src" "$dest"
-    echo "  [LINKED] $s (extension) -> $dest"
-  elif [[ "$MODE" == "copy" ]]; then
-    mkdir -p "$dest"
-    rsync -a --delete "$src/" "$dest/"
-    echo "$SCRIPT_DIR@$(git -C "$SCRIPT_DIR" rev-parse HEAD 2>/dev/null || echo unknown)" > "$dest/.managed-by-skills-repo"
-    echo "  [COPIED] $s (extension) -> $dest"
+    echo "  [LINKED] $label -> $dest"
+  else
+    cp "$src" "$dest"
+    echo "  [COPIED] $label -> $dest"
   fi
-done
+}
 
-# Install global AGENTS.md profile if parent directory exists
-if [[ -d "$(dirname "$PROFILE_TARGET")" ]]; then
-  profile_src="$SCRIPT_DIR/profile/AGENTS.md"
-  if [[ -L "$PROFILE_TARGET" ]]; then
-    target_link="$(readlink "$PROFILE_TARGET")"
-    if [[ "$target_link" != "$profile_src" ]]; then
-      rm -f "$PROFILE_TARGET"
-    fi
-  elif [[ -f "$PROFILE_TARGET" ]]; then
-    profile_backup="${PROFILE_TARGET}.backup-$(date +%Y%m%d%H%M%S)"
-    cp "$PROFILE_TARGET" "$profile_backup"
-    echo "  [BACKUP] $PROFILE_TARGET -> $profile_backup"
-  fi
+install_target() {
+  local target_dir="$1"
+  local profile_target="$2"
+  local agents_dir_target="$3"
 
-  if [[ "$MODE" == "link" ]]; then
-    ln -sfn "$profile_src" "$PROFILE_TARGET"
-    echo "  [LINKED] AGENTS.md -> $PROFILE_TARGET"
-  elif [[ "$MODE" == "copy" ]]; then
-    cp "$profile_src" "$PROFILE_TARGET"
-    echo "  [COPIED] AGENTS.md -> $PROFILE_TARGET"
-  fi
+  echo "=== Target: $target_dir (mode: $MODE) ==="
 
-  # Learning contract sits beside the profile, which references it by filename
-  contract_src="$SCRIPT_DIR/profile/learning-contract.md"
-  contract_dest="$(dirname "$PROFILE_TARGET")/learning-contract.md"
-  if [[ -f "$contract_dest" && ! -L "$contract_dest" ]]; then
-    backup_if_exists "$contract_dest"
-  fi
-  if [[ "$MODE" == "link" ]]; then
-    ln -sfn "$contract_src" "$contract_dest"
-    echo "  [LINKED] learning-contract.md -> $contract_dest"
-  elif [[ "$MODE" == "copy" ]]; then
-    cp "$contract_src" "$contract_dest"
-    echo "  [COPIED] learning-contract.md -> $contract_dest"
-  fi
-fi
+  local backup_dir="${target_dir}.backup-$(date +%Y%m%d%H%M%S)"
+  local backed_up=0
 
-# Install agent personas
-if [[ -d "$SCRIPT_DIR/profile/agents" ]]; then
-  mkdir -p "$AGENTS_DIR_TARGET"
-  for a in "$SCRIPT_DIR/profile/agents"/*.md; do
-    [[ -e "$a" ]] || continue
-    aname="$(basename "$a")"
-    adest="$AGENTS_DIR_TARGET/$aname"
-    if [[ -L "$adest" ]]; then
-      target_link="$(readlink "$adest")"
-      if [[ "$target_link" != "$a" ]]; then
-        rm -f "$adest"
-      fi
-    elif [[ -f "$adest" ]]; then
-      backup_if_exists "$adest"
-    fi
+  mkdir -p "$target_dir"
 
-    if [[ "$MODE" == "link" ]]; then
-      ln -sfn "$a" "$adest"
-      echo "  [LINKED] agent: $aname -> $adest"
-    elif [[ "$MODE" == "copy" ]]; then
-      cp "$a" "$adest"
-      echo "  [COPIED] agent: $aname -> $adest"
+  # Clean up obsolete skills
+  for obs in "${OBSOLETE_SKILLS[@]}"; do
+    if [[ -e "$target_dir/$obs" || -L "$target_dir/$obs" ]]; then
+      backup_if_exists "$target_dir/$obs" "$backup_dir"
     fi
   done
+
+  # Clean up obsolete agent personas
+  for a in "${OBSOLETE_AGENTS[@]}"; do
+    if [[ -e "$agents_dir_target/$a" || -L "$agents_dir_target/$a" ]]; then
+      backup_if_exists "$agents_dir_target/$a" "$backup_dir"
+    fi
+  done
+
+  # Prune repo-scoped dangling symlinks in target directory
+  for entry in "$target_dir"/*; do
+    if [[ -L "$entry" && ! -e "$entry" ]]; then
+      local link_target
+      link_target="$(readlink "$entry")"
+      case "$link_target" in
+        "$SCRIPT_DIR/skills/"*)
+          rm -f "$entry"
+          echo "  [PRUNED] dangling symlink $(basename "$entry") -> $link_target"
+          ;;
+      esac
+    fi
+  done
+
+  # Install portable skills
+  for s in "${ACTIVE_PORTABLE_SKILLS[@]}"; do
+    install_dir_entry "$SCRIPT_DIR/skills/$s" "$target_dir/$s" "$s" "$backup_dir"
+  done
+
+  # Install extension skills
+  for s in "${ACTIVE_EXTENSION_SKILLS[@]}"; do
+    install_dir_entry "$SCRIPT_DIR/extensions/$s" "$target_dir/$s" "$s (extension)" "$backup_dir"
+  done
+
+  # Install global AGENTS.md profile if parent directory exists
+  if [[ -d "$(dirname "$profile_target")" ]]; then
+    install_file_entry "$SCRIPT_DIR/profile/AGENTS.md" "$profile_target" "AGENTS.md" "$backup_dir"
+
+    # Learning contract sits beside the profile, which references it by filename
+    local contract_dest
+    contract_dest="$(dirname "$profile_target")/learning-contract.md"
+    install_file_entry "$SCRIPT_DIR/profile/learning-contract.md" "$contract_dest" "learning-contract.md" "$backup_dir"
+  fi
+
+  # Install agent personas
+  if [[ -d "$SCRIPT_DIR/profile/agents" ]]; then
+    mkdir -p "$agents_dir_target"
+    for a in "$SCRIPT_DIR/profile/agents"/*.md; do
+      [[ -e "$a" ]] || continue
+      local aname
+      aname="$(basename "$a")"
+      install_file_entry "$a" "$agents_dir_target/$aname" "agent: $aname" "$backup_dir"
+    done
+  fi
+
+  if [[ "$backed_up" -eq 1 ]]; then
+    echo "Backups stored in: $backup_dir"
+  fi
+}
+
+run_for_target() {
+  local target_dir="$1"
+  local profile_target="$2"
+  local agents_dir_target="$3"
+
+  if [[ "$CHECK_ONLY" -eq 1 ]]; then
+    if ! check_target "$target_dir" "$agents_dir_target"; then
+      overall_status=1
+    fi
+  else
+    install_target "$target_dir" "$profile_target" "$agents_dir_target"
+  fi
+}
+
+check_prerequisites
+
+overall_status=0
+
+if [[ "$TARGET_EXPLICIT" -eq 1 ]]; then
+  run_for_target \
+    "$TARGET_DIR" \
+    "${PROFILE_TARGET_ENV:-$HOME/.gemini/config/AGENTS.md}" \
+    "${AGENTS_DIR_TARGET_ENV:-$HOME/.gemini/config/agents}"
+else
+  if [[ "$HARNESS" == "all" || "$HARNESS" == "antigravity" ]]; then
+    run_for_target \
+      "$HOME/.gemini/config/skills" \
+      "${PROFILE_TARGET_ENV:-$HOME/.gemini/config/AGENTS.md}" \
+      "${AGENTS_DIR_TARGET_ENV:-$HOME/.gemini/config/agents}"
+  fi
+  if [[ "$HARNESS" == "all" || "$HARNESS" == "opencode" ]]; then
+    run_for_target \
+      "$HOME/.config/opencode/skills" \
+      "$HOME/.config/opencode/AGENTS.md" \
+      "$HOME/.config/opencode/agents"
+  fi
 fi
 
-if [[ "$backed_up" -eq 1 ]]; then
-  echo "Backups stored in: $BACKUP_DIR"
+if [[ "$CHECK_ONLY" -eq 1 ]]; then
+  exit "$overall_status"
 fi
+
 echo "Installation complete."

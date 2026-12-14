@@ -468,6 +468,94 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
             )
             self.assertEqual(res_post.returncode, 0, res_post.stdout + res_post.stderr)
 
+    def test_install_sh_default_binds_both_harnesses(self):
+        """Proves default ./install.sh binds skills, AGENTS.md, and learning-contract.md to both Antigravity and OpenCode."""
+        with tempfile.TemporaryDirectory() as tmp_home:
+            home = Path(tmp_home)
+            env = {k: v for k, v in os.environ.items() if k not in ("TARGET", "PROFILE_TARGET", "AGENTS_DIR_TARGET")}
+            env["HOME"] = str(home)
+
+            res_install = subprocess.run(
+                ["./install.sh"],
+                cwd=REPO_ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res_install.returncode, 0, res_install.stdout + res_install.stderr)
+
+            for base in (home / ".gemini" / "config", home / ".config" / "opencode"):
+                self.assertTrue((base / "skills" / "code-review" / "SKILL.md").is_file(), f"Missing skill in {base}")
+                self.assertTrue((base / "AGENTS.md").is_symlink(), f"Missing AGENTS.md symlink in {base}")
+                self.assertTrue((base / "learning-contract.md").is_symlink(), f"Missing learning-contract.md symlink in {base}")
+
+            res_check = subprocess.run(
+                ["./install.sh", "check"],
+                cwd=REPO_ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res_check.returncode, 0, res_check.stdout + res_check.stderr)
+
+    def test_install_sh_harness_opencode_isolates_target(self):
+        """Proves --harness opencode installs only OpenCode without creating Antigravity targets."""
+        with tempfile.TemporaryDirectory() as tmp_home:
+            home = Path(tmp_home)
+            env = {k: v for k, v in os.environ.items() if k not in ("TARGET", "PROFILE_TARGET", "AGENTS_DIR_TARGET")}
+            env["HOME"] = str(home)
+
+            res_install = subprocess.run(
+                ["./install.sh", "--harness", "opencode"],
+                cwd=REPO_ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res_install.returncode, 0, res_install.stdout + res_install.stderr)
+            self.assertTrue((home / ".config" / "opencode" / "skills" / "tdd" / "SKILL.md").is_file())
+            self.assertFalse((home / ".gemini" / "config" / "skills").exists())
+
+            res_opencode_check = subprocess.run(
+                ["./install.sh", "--harness", "opencode", "check"],
+                cwd=REPO_ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res_opencode_check.returncode, 0, res_opencode_check.stdout + res_opencode_check.stderr)
+
+            res_all_check = subprocess.run(
+                ["./install.sh", "check"],
+                cwd=REPO_ROOT,
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res_all_check.returncode, 1, "All-harness check must fail when Antigravity is missing")
+
+    def test_install_sh_rejects_invalid_harness_or_mode(self):
+        """Proves invalid or missing --harness, --mode, and --target flag values fail fast with usage."""
+        for flag, value in (("--harness", "unknown"), ("--mode", "invalid")):
+            res = subprocess.run(
+                ["./install.sh", flag, value],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res.returncode, 1, f"Expected exit 1 for {flag} {value}")
+            self.assertIn(f"Invalid {flag}", res.stderr)
+
+        for flag in ("--harness", "--mode", "--target"):
+            res = subprocess.run(
+                ["./install.sh", flag],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(res.returncode, 1, f"Expected exit 1 for missing {flag} value")
+            self.assertIn(f"Missing value for option: {flag}", res.stderr)
+
     def test_skill_inventory_and_skeletons(self):
         """Proves all 17 active skills meet line count (<= 80), em-dash, and path portability rules, and legacy skills are retired."""
         install_sh = (REPO_ROOT / "install.sh").read_text()

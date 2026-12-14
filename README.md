@@ -128,8 +128,11 @@ Every skill features an explicit **"Your call"** checkpoint where the agent paus
 The repository includes an idempotent install script (`install.sh`) supporting both symlink and copy modes:
 
 ```bash
-# Default install to ~/.gemini/config/skills (symlink mode)
+# Default install to Antigravity (~/.gemini/config) and OpenCode (~/.config/opencode) in symlink mode
 ./install.sh
+
+# Install to a single harness only
+./install.sh --harness opencode
 
 # Verify installation health and detect missing skills
 ./install.sh check
