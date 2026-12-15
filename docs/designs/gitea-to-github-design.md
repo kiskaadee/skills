@@ -258,3 +258,10 @@ Before creating the Gitea pull mirror, `gitea-to-github` inspects `.gitea/workfl
     *   Run `/gitea-to-github --org <gitea-org>` in dry-run mode and confirm the inventory table accurately segments `clean-slate` vs. `interactive-gated` (plus `empty`/`archived`/`sovereign-opt-out`) repositories (CUJ 2).
     *   Test `profile/AGENTS.md` session-start behavior on an unmigrated Gitea repo vs. sovereign opt-out (`forge: gitea` and `git config --bool gitea.sovereign true`) vs. stale `project_number:` repo (CUJ 3).
     *   Execute an end-to-end test migration on a disposable test repository and confirm: GitHub repo creation via `new-repo --empty --no-mirror --no-clone` from `mktemp -d`, `.github/workflows/` and `AGENTS.md` (`project_number: <int>`) committed in `/tmp/` prior to mirror swap, `<repo>-archive-YYYYMMDDHHMMSS` created, Gitea pull mirror attached and SHA-synced within `60s`, and re-running issue migration creates zero duplicate issues.
+
+--------------------------------------------------------------------------------
+
+## Amendment (2026-12-10): Pull-Mirror Swap Dropped (`3982bed`)
+
+*   **Change:** Commit `3982bed` removed Gitea pull-mirror attachment (`new-repo --gitea-mirror`), `push_mirrors/{remote_name}` deletion, and `mirror-sync` polling from `skills/gitea-to-github/SKILL.md` and `references/`.
+*   **Current Step 7 Behavior:** `gitea-to-github` verifies GitHub ref/SHA parity against Gitea, delegates local `origin` flip and `git pull` to `git-manager`, and gates Gitea archive rename (`<repo>-archive-YYYYMMDDHHMMSS`) or deletion on explicit user confirmation.
