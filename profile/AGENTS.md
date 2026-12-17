@@ -59,9 +59,8 @@ whether I really understood something), don't make it for me:
 
 ## Skills and docs
 
-- My skills live in `~/Projects/active/skills`. Edit them there, never in an installed copy.
+- My skills live in `~/Projects/skills/kiskaadee`. Edit them there, never in an installed copy.
 - Durable engineering notes default to `docs/` in the active repository (or current directory when outside a repo); personal learning/practice records and intermediate agent artifacts live in gitignored `.internal/` at the repository root. Use `document` to decide if a durable note is warranted.
-- For `todo.txt` task files, use non-interactive `tuxedo` CLI subcommands (`tuxedo ls --json`, `tuxedo lsp`, `tuxedo do <N>`, `tuxedo add ...`); never invoke bare `tuxedo`, `tuxedo n`, or the interactive shell alias `todo` in agent subshells (they launch the full-screen TUI or fail to resolve).
 
 ## Workspaces and resolution
 
@@ -71,7 +70,19 @@ whether I really understood something), don't make it for me:
   - `~/Projects/active/canopy/` Operational single source of truth for the Homelab appliance (`server-local`, `nixos-core`, and `canopy-workloads`; replaces deprecated `~/Homelab/`)
   - `~/Config/` (system and NixOS configuration)
 - When resolving a project from task context, search these workspace roots before asking the user.
-- To create new projects or repositories, always use `new-repo` (source: `~/Projects/active/new-repo`). It supports organization targeting (`-o`), Gitea pull mirroring (`--gitea-mirror`), `--empty`, licenses, and templates.
+
+## Installed CLI toolkit
+
+Prefer these installed `$PATH` CLIs (packaged from `~/Config/home/scripts/` or Nix) over writing ad-hoc scripts. Interactive `.bashrc` functions (`~/Config/home/shell/`) are not loaded in non-interactive agent subshells.
+
+| Need | Command | Notes |
+| :--- | :--- | :--- |
+| Create a project / repo | `new-repo` | Run `new-repo --help`; supports `-o`, `--gitea-mirror`, `--empty`, licenses, templates (source: `~/Projects/active/new-repo`) |
+| Check GitHub PAT scopes / expiry | `gh-check-token` | Run `gh-check-token --help`; defaults to `~/Config/secrets.yaml` (`github.gh_repo_token`) |
+| Sync Cloudflare homelab DDNS | `cf-ddns [ipv4]` | Auto-detects public IPv4 and updates `roadtotech.me` A records via SOPS |
+| Bundle a directory tree to text | `bundle-project` | Run `bundle-project --help`; skips `.git` and binary files |
+| Transcribe local audio (Whisper) | `transcribe` | Run `transcribe --help`; supports `-c` (clipboard), `-s` (save `.txt`), `-m`, `-l` |
+| Manage `todo.txt` tasks | `tuxedo` | Non-interactive only: `tuxedo ls --json`, `lsp`, `do <N>`, `add ...` (never bare `tuxedo`, `tuxedo n`, or shell alias `todo`) |
 
 ## Homelab and connectivity
 
