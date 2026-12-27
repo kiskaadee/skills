@@ -4,7 +4,7 @@ Canonical present-state technical model of `kiskaadee/skills`. Describes only wh
 
 ## System Overview
 
-`kiskaadee/skills` is a collection of 17 single-purpose, harness-agnostic agent skills (`<= 80` lines per `SKILL.md`), a global agent profile (`profile/AGENTS.md` and `profile/learning-contract.md`), a dual-harness installer (`install.sh`), and a deterministic behavioral regression suite (`tests/fixtures/`).
+`kiskaadee/skills` is a collection of 18 single-purpose, harness-agnostic agent skills (`<= 80` lines per `SKILL.md`), a global agent profile (`profile/AGENTS.md` and `profile/learning-contract.md`), a dual-harness installer (`install.sh`), and a deterministic behavioral regression suite (`tests/fixtures/`).
 
 Skills are authored in Markdown following `skills/build-skill/references/skeleton.md`, with deep templates, checklists, and helper scripts isolated in per-skill `references/` and `scripts/` subdirectories so base context overhead stays low.
 
@@ -24,18 +24,18 @@ Skills are authored in Markdown following `skills/build-skill/references/skeleto
 | :--- | :--- | :--- |
 | **GitHub Delivery Loop** | `projects`, `implement`, `code-review`, `verify` | End-to-end delivery over GitHub Issues, Milestones, and the 5-column Projects v2 board (`Backlog -> Ready -> Work in Progress -> Review -> Completed`). |
 | **Engineering & Learning** | `practice`, `diagnose`, `git-manager`, `tdd`, `bro` | Socratic/lab practice, evidence-first RCA, branch/worktree/commit hygiene, red-green & suite-hardening TDD, and plain-language re-explanation. |
-| **Knowledge & Docs** | `document`, `reconcile-docs` | Single-session knowledge classification (`docs/` vs `.internal/`) and repository-wide doc reconciliation against code, git history, and read-only GitHub state. |
+| **Knowledge & Docs** | `document`, `reconcile-docs`, `repo-guide` | Single-session knowledge classification (`docs/` vs `.internal/`), repository-wide doc reconciliation against code, git history, and read-only GitHub state, and private codebase learning curricula (`.internal/`). |
 | **Forge Migration & Ad-hoc Gitea** | `gitea-to-github`, `gt-usage` | On-demand Gitea-to-GitHub repo/CI/issue migration and standalone `gt` CLI operations outside the core delivery loop. |
 | **Meta & Nix Tooling** | `build-skill`, `derive-skill`, `inspect-flake-update`, `nix-devshell` | Skill authoring/dogfooding, external skill evaluation, Nix `flake.lock` inspection, and Nix `devShell` authoring/troubleshooting. |
 
 ### 2. Global Profile (`profile/`)
 
-- `profile/AGENTS.md`: Always-loaded user-global agent instructions defining `Your call` decision framing, git safety rules, session mode (`delivery` default, `learning` override), workspace roots, and zero-network session-start Gitea-origin detection.
+- `profile/AGENTS.md`: Always-loaded user-global agent instructions defining `Your call` decision framing, git safety rules, session mode (`delivery` default, `learning` override), workspace roots, installed CLI toolkit table (with non-interactive subshell boundary), and zero-network session-start Gitea-origin detection.
 - `profile/learning-contract.md`: Pedagogical invariants governing `learning` mode and `practice` (write rule, diagnostic feedback, assistance tracking).
 
 ### 3. Dual-Harness Installer (`install.sh`)
 
-- Installs all 17 active portable skills, `profile/AGENTS.md`, `profile/learning-contract.md`, and optional `profile/agents/*.md` personas.
+- Installs all 18 active portable skills, `profile/AGENTS.md`, `profile/learning-contract.md`, and optional `profile/agents/*.md` personas.
 - Targets both Antigravity (`~/.gemini/config`) and OpenCode (`~/.config/opencode`) by default, or a single harness via `--harness all|antigravity|opencode` or `--target DIR`.
 - Supports `--mode link|copy`, backs up retired skills (`OBSOLETE_SKILLS`) and `anne-droid.md`, prunes repo-scoped dangling symlinks, and provides `check` for installation health verification.
 
