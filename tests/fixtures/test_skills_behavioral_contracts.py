@@ -43,6 +43,7 @@ EXPECTED_SKILLS = [
     "practice",
     "projects",
     "reconcile-docs",
+    "repo-guide",
     "tdd",
     "verify",
 ]
