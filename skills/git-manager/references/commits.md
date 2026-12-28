@@ -4,6 +4,7 @@ Reference for `git-manager`. Conventions for slicing changes, formatting Convent
 
 ## 1. Slice Boundaries
 - One slice equals one coherent change that can be understood, reviewed, or reverted on its own (for example: contract or schema first, test + minimal fix, documentation update separately when distinct).
+- Slice review rework by code change, never by review round or PR number. Do not bundle unrelated review findings into one commit just because they arrived in the same review.
 - Commit incrementally as each task or sub-task passes its relevant checks. Do not hoard multiple completed tasks in an uncommitted working tree.
 - Order slices so every commit builds cleanly on the preceding commit.
 - Flag and exclude accidental additions: scratch scripts, `.env` files, build artifacts, debug logs, or unrelated formatting churn.
@@ -19,8 +20,35 @@ Reference for `git-manager`. Conventions for slicing changes, formatting Convent
   - **Trivial or mechanical** (single-file typo, formatting, or one-line fix): concise imperative subject line (`<= 72` characters).
   - **Multi-file or non-trivial slice**: subject line + explicit `-` bullet list detailing what changed and why per area/file so reviewers can understand the slice without opening every diff.
   - **Non-obvious constraint or trade-off**: subject line + explicit bullets + `Rationale:` line explaining why this approach was chosen over alternatives.
+- **Subject describes code, never process.** Ban subjects like `address review`, `apply feedback`, `PR #N review items`, or `fix review comments`. Each commit must stand on its own without GitHub open.
+- **Body explains why, not file lists.** The diff already shows which files changed; bullets should explain intent, root cause, or what changed semantically and why.
+- **Trailers carry review/PR links.** Put issue, PR, and review-finding IDs in a trailer (e.g. `Refs: #16 (CR-05)`), never in the subject line.
 - Link issues (`Closes #<id>` or `Refs #<id>`) only when the commit or branch genuinely satisfies those criteria.
 - Trust the staged diff over conversation claims; never overclaim untested behavior.
+
+### Contrastive Example (Bad vs. Good)
+
+Bad (grouped by review round; process subject; meaningless without GitHub open):
+```text
+refactor: address remaining PR #16 review items
+- src/main.rs: extract resolve_credential_source helper (CR-03)
+- tests/common/mod.rs: share fake repos and TempFileGuard (CR-04)
+- src/config.rs: remove unused SubscriberConfig::resolve_credential (CR-05)
+- tests/dynu_plugin_test.rs: add credentials command test (CR-08)
+```
+
+Good (split by code change; self-contained subjects; `why` in body; review ID in trailer):
+```text
+refactor(main): extract resolve_credential_source shared by dynu and cloudflare
+test: share TempFileGuard and fake repositories via tests/common
+refactor(config): remove SubscriberConfig::resolve_credential
+
+- Unused since 618b31f moved credential lookup to credential_source().resolve()
+- Tests now call the lazy path with DEFAULT_CREDENTIAL_TIMEOUT
+
+Refs: #16 (CR-05)
+test(dynu): cover credentials command in the updated service cycle
+```
 
 ## 4. Deterministic Pre-Commit Gate
 Verify all four checks before creating any commit:

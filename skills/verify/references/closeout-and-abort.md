@@ -66,11 +66,18 @@ PR body's `Contract Drift` value per
 explicit merge authorization.
 
 ### 3a. On Human Approval (Merge + `Review -> Completed`)
-1. Merge the pull request using the repository's configured merge strategy (for
-   example, squash merge):
+1. Merge the pull request using `merge_strategy:` (`merge` | `rebase` | `squash`)
+   from the repository's `AGENTS.md` if declared. Default to **`merge`** to
+   preserve the exact reviewed/verified step-by-step commit SHAs and
+   `--first-parent` slice boundaries on `main`:
    ```bash
-   gh pr merge <pr-number> --squash --delete-branch
+   gh pr merge <pr-number> --merge --delete-branch
    ```
+   - Override `rebase`: `gh pr merge <pr-number> --rebase --delete-branch`
+     (note: GitHub rewrites commit SHAs even on linear branches).
+   - Override `squash`: `gh pr merge <pr-number> --squash --delete-branch --subject "<PR title>" --body-file <summary>`
+     (always write the merge commit message explicitly instead of using
+     GitHub's stitched default).
 2. Move the linked issue card `Review -> Completed` directly via
    `issue.projectItems` per
    [github-projects-v2.md](../../projects/references/github-projects-v2.md)

@@ -696,6 +696,38 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("6c08e7ee5eb8ef8b9bf0588d400170654abc256b", prov_md)
         self.assertIn("Copyright (c) 2026 Hermes Agent + Luka", prov_md)
 
+    def test_clean_commit_history_rework_and_merge_strategy_contracts(self):
+        """Proves clean commit message rules, fixup/autosquash rework cleanup, narrowed --force-with-lease, and merge-default PR closeout."""
+        commits_md = (REPO_ROOT / "skills" / "git-manager" / "references" / "commits.md").read_text()
+        history_md = (REPO_ROOT / "skills" / "git-manager" / "references" / "history-editing.md").read_text()
+        pr_md = (REPO_ROOT / "skills" / "implement" / "references" / "pr-and-drift.md").read_text()
+        closeout_md = (REPO_ROOT / "skills" / "verify" / "references" / "closeout-and-abort.md").read_text()
+
+        # commits.md: ban process subjects, require why in body, trailers, contrastive example
+        self.assertIn("Subject describes code, never process.", commits_md)
+        self.assertIn("address review", commits_md)
+        self.assertIn("Refs: #16 (CR-05)", commits_md)
+        self.assertIn("resolve_credential_source", commits_md)
+        self.assertIn("SubscriberConfig::resolve_credential", commits_md)
+
+        # history-editing.md: fixup/autosquash + autonomous --force-with-lease boundaries
+        self.assertIn("--fixup=<target-sha>", history_md)
+        self.assertIn("--autosquash", history_md)
+        self.assertIn("--force-with-lease", history_md)
+        self.assertIn("git diff <pre-rebase-head> HEAD", history_md)
+        self.assertIn("zero conflicts occur", history_md)
+
+        # implement pr-and-drift.md: rework cleanup before final code-review
+        self.assertIn("git commit --fixup=<target-sha>", pr_md)
+        self.assertIn("--autosquash", pr_md)
+        self.assertIn("--force-with-lease", pr_md)
+        self.assertIn("before* routing back to `code-review`", pr_md)
+
+        # verify closeout-and-abort.md: merge_strategy override + --merge default
+        self.assertIn("merge_strategy:", closeout_md)
+        self.assertIn("gh pr merge <pr-number> --merge --delete-branch", closeout_md)
+        self.assertIn("--subject \"<PR title>\" --body-file <summary>", closeout_md)
+
 
 if __name__ == "__main__":
     unittest.main()

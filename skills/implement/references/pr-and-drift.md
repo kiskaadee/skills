@@ -38,7 +38,18 @@ Sole owner of the Draft PR body template, rework sync rules, and the fixed-forma
 4. **Rework Sync** (an open Draft PR already exists):
    - Fetch unresolved `CR-XX` review findings/threads from the Draft PR as
      rework tasks.
-   - Push the new 1:1 rework commits to the existing branch (leave PR review
+   - Format and slice rework commits per `git-manager`'s
+     [commits.md](../../git-manager/references/commits.md) and
+     [history-editing.md](../../git-manager/references/history-editing.md):
+     fold same-branch defects with `git commit --fixup=<target-sha>` and
+     `--autosquash`, keep distinct logical changes as standalone domain-named
+     commits, and never bundle unrelated review findings into a process-named
+     commit.
+   - Put `CR-XX` traceability in commit trailers (e.g. `Refs: #<pr> (CR-XX)`)
+     or in PR comments/summary, never in commit subjects.
+   - Finish all history tidying and push (using `--force-with-lease` when
+     branch history was rewritten) *before* routing back to `code-review`, so
+     `cr-review-meta` pins to the final clean `head_sha` (leave PR review
      threads unresolved for `code-review` to verify and resolve on re-review).
    - Update the Draft PR body with `gh pr edit <pr-number> --body-file <pr-body.md>`
      whenever scope, verification commands, linked issues, or the
