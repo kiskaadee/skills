@@ -47,8 +47,8 @@ publishing).
    non-interactive timeout wrapping (`1-worker` fast path for auto-skipped
    trivial fixes, or `test-writer` -> `code-writer` with 3-4 task worker
    recycling and a 2-turn deadlock breaker). Commit 1:1 per completed
-   deliverable via `git-manager`, and mark completed tasks done in
-   `"$state_file"`.
+   deliverable per [commits.md](../git-manager/references/commits.md), and mark
+   completed tasks done in `"$state_file"`.
 4. **Draft PR and state cleanup.** Before opening or syncing a Draft PR, read
    [references/pr-and-drift.md](references/pr-and-drift.md). Push via
    `git-manager`, open or sync a Draft PR (`gh pr create --draft`, `Closes #<N>`,
