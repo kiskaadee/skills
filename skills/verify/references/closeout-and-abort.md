@@ -78,6 +78,9 @@ explicit merge authorization.
    - Override `squash`: `gh pr merge <pr-number> --squash --delete-branch --subject "<PR title>" --body-file <summary>`
      (always write the merge commit message explicitly instead of using
      GitHub's stitched default).
+   - Sync local `main` and prune deleted PR refs:
+     `git switch main && git pull --ff-only --prune origin main` so deleted PR
+     branches do not linger locally as stale `remotes/origin/*` refs.
 2. Move the linked issue card `Review -> Completed` directly via
    `issue.projectItems` per
    [github-projects-v2.md](../../projects/references/github-projects-v2.md)

@@ -755,6 +755,13 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         steps_norm = " ".join(steps_match.group(1).lower().split())
         self.assertIn("git-manager", steps_norm)
 
+    def test_verify_post_merge_prunes_stale_remote_refs(self):
+        """Proves verify post-merge closeout prunes stale remote-tracking refs."""
+        closeout_md = (REPO_ROOT / "skills" / "verify" / "references" / "closeout-and-abort.md").read_text()
+
+        # Why: pruning on post-merge pull prevents deleted PR branches from lingering locally as stale remotes/origin/* refs.
+        self.assertIn("git pull --ff-only --prune origin main", closeout_md)
+
 
 if __name__ == "__main__":
     unittest.main()
