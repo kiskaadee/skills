@@ -16,6 +16,8 @@ description: >-
 - Not for capturing a single session's insight or incident record (use `/document`).
 
 ## Steps
+Edit documentation files only. Never run `git checkout -b` or `git commit` inside `reconcile-docs`; hand off branching and committing to `git-manager`.
+
 1. **Discover Present State.** Inspect working-tree status, repository source, tests, configuration, `AGENTS.md`, and existing docs. Build a present-state inventory of components, responsibilities, boundaries, and dependencies. Local git/doc reconciliation runs on any repository without requiring a GitHub remote.
 2. **Reconstruct History.** Read chronological notes and commit history (`git log`, `docs/discussions/`, `docs/debug/`, `docs/adr/`, or an optional history path). When `gh repo view --json url` succeeds, also read merged PRs (`gh pr list --state merged`) and published `code-review` PR comments/reviews read-only via `gh api`. Extract decisions, mid-slice contract pivots, rejected alternatives, migrations, and incidents.
 3. **Extract Future Intent.** Identify active plans and roadmaps (`ROADMAP.md`, `docs/designs/*.md`). When `gh repo view --json url` succeeds, also read open/closed GitHub milestones (`gh api repos/{owner}/{repo}/milestones`), issues, and Projects v2 Project Board column placement (`Completed` vs. `Backlog`, `Ready`, `Work in Progress`, `Review`) read-only via `gh`. Classify each item as committed, planned, exploratory, or superseded. Never mutate GitHub issues, PRs, or board cards.

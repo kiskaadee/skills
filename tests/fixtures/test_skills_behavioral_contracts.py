@@ -741,6 +741,20 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("commit boundaries", pr_lower)
         self.assertIn("--fixup", pr_md)
 
+    def test_reconcile_docs_no_direct_git_mutations(self):
+        """Proves reconcile-docs forbids direct git branching/committing and delegates to git-manager in Steps."""
+        rd_skill = (REPO_ROOT / "skills" / "reconcile-docs" / "SKILL.md").read_text()
+        rd_norm = " ".join(rd_skill.lower().split())
+
+        # Why: reconcile-docs must not bypass git-manager and commits.md by running git mutations directly.
+        self.assertRegex(rd_norm, r"(?:never|do not|must not)\b.{0,120}git checkout -b")
+        self.assertRegex(rd_norm, r"(?:never|do not|must not)\b.{0,120}git commit")
+
+        steps_match = re.search(r"## Steps\n(.*?)\n## Your call", rd_skill, re.DOTALL)
+        self.assertIsNotNone(steps_match, "reconcile-docs/SKILL.md must contain a Steps section")
+        steps_norm = " ".join(steps_match.group(1).lower().split())
+        self.assertIn("git-manager", steps_norm)
+
 
 if __name__ == "__main__":
     unittest.main()
