@@ -8,7 +8,7 @@ Maintain a minimal, high-signal 18-skill ecosystem with deterministic verificati
 
 ## Near Term
 
-- **Regression suite alignment**: Update `test_gitea_to_github_archive_precedes_mirror_sync` in [test_skills_behavioral_contracts.py](tests/fixtures/test_skills_behavioral_contracts.py) to match the `3982bed` removal of the Gitea pull-mirror swap (`push_mirrors/{remote_name}`).
+- **`verify` post-merge remote ref pruning**: Update [closeout-and-abort.md](skills/verify/references/closeout-and-abort.md) from `git pull --ff-only --prune origin main` to `git fetch --prune origin` so deleted PR branches under `remotes/origin/*` are pruned reliably (observed during PR #3 closeout).
 
 ## Medium Term
 
@@ -21,6 +21,9 @@ Maintain a minimal, high-signal 18-skill ecosystem with deterministic verificati
 
 ## Completed
 
+- **2026-12-30 (`07f2a1f`, PR #4 / Issue #2)**: Aligned stale `gitea-to-github` parity and `profile/AGENTS.md` session-check assertions in `test_skills_behavioral_contracts.py` (`46/46` passing in `run_regression.sh`).
+- **2026-12-30 (`8a96a87`, PR #3 / Issue #1)**: Linked `commits.md` directly in `implement/SKILL.md`, decoupled worker boundaries from commit/`--fixup` boundaries, forbade direct git branching/committing inside `reconcile-docs`, and added post-merge `--prune` sync in `verify`.
+- **2026-12-28 (`a9bd5a9`)**: Enforced clean step-by-step commit history (`commits.md` contrastive example, `--fixup`/`--autosquash` rework cleanup, narrowed autonomous `--force-with-lease` in `profile/AGENTS.md`, and `--merge` default PR closeout in `verify`).
 - **2026-12-27 (`f79d535`)**: Added `repo-guide` manual-only skill (`/repo-guide`) for reverse-engineering existing repositories into private, evidence-grounded learning curricula; registered in `install.sh` and `tests/fixtures/`.
 - **2026-12-16 (`4190a64`)**: Added installed CLI toolkit table and non-interactive subshell boundary to `profile/AGENTS.md`.
 - **2026-12-14 (`86967b5`)**: Dual-harness `install.sh` binding skills, `profile/AGENTS.md`, and `profile/learning-contract.md` to both Antigravity and OpenCode (`--harness`).
