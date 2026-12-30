@@ -728,6 +728,40 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("gh pr merge <pr-number> --merge --delete-branch", closeout_md)
         self.assertIn("--subject \"<PR title>\" --body-file <summary>", closeout_md)
 
+    def test_implement_commits_md_reachability_and_worker_decoupling(self):
+        """Proves implement links commits.md directly and decouples parallel worker boundaries from commit boundaries."""
+        impl_skill = (REPO_ROOT / "skills" / "implement" / "SKILL.md").read_text()
+        pr_md = (REPO_ROOT / "skills" / "implement" / "references" / "pr-and-drift.md").read_text()
+
+        # Why: implement must load commit conventions directly before committing instead of relying on memory,
+        # and parallel worker file-ownership splits must not fragment git history into artificial commit boundaries.
+        self.assertIn("../git-manager/references/commits.md", impl_skill)
+        pr_lower = pr_md.lower()
+        self.assertIn("worker", pr_lower)
+        self.assertIn("commit boundaries", pr_lower)
+        self.assertIn("--fixup", pr_md)
+
+    def test_reconcile_docs_no_direct_git_mutations(self):
+        """Proves reconcile-docs forbids direct git branching/committing and delegates to git-manager in Steps."""
+        rd_skill = (REPO_ROOT / "skills" / "reconcile-docs" / "SKILL.md").read_text()
+        rd_norm = " ".join(rd_skill.lower().split())
+
+        # Why: reconcile-docs must not bypass git-manager and commits.md by running git mutations directly.
+        self.assertRegex(rd_norm, r"(?:never|do not|must not)\b.{0,120}git checkout -b")
+        self.assertRegex(rd_norm, r"(?:never|do not|must not)\b.{0,120}git commit")
+
+        steps_match = re.search(r"## Steps\n(.*?)\n## Your call", rd_skill, re.DOTALL)
+        self.assertIsNotNone(steps_match, "reconcile-docs/SKILL.md must contain a Steps section")
+        steps_norm = " ".join(steps_match.group(1).lower().split())
+        self.assertIn("git-manager", steps_norm)
+
+    def test_verify_post_merge_prunes_stale_remote_refs(self):
+        """Proves verify post-merge closeout prunes stale remote-tracking refs."""
+        closeout_md = (REPO_ROOT / "skills" / "verify" / "references" / "closeout-and-abort.md").read_text()
+
+        # Why: pruning on post-merge pull prevents deleted PR branches from lingering locally as stale remotes/origin/* refs.
+        self.assertIn("git pull --ff-only --prune origin main", closeout_md)
+
 
 if __name__ == "__main__":
     unittest.main()

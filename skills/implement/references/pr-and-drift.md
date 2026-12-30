@@ -45,6 +45,9 @@ Sole owner of the Draft PR body template, rework sync rules, and the fixed-forma
      `--autosquash`, keep distinct logical changes as standalone domain-named
      commits, and never bundle unrelated review findings into a process-named
      commit.
+   - Parallel worker file-ownership boundaries are for execution only and must
+     not become commit boundaries: stage and `--fixup` by target domain/commit,
+     not by which worker edited the file.
    - Put `CR-XX` traceability in commit trailers (e.g. `Refs: #<pr> (CR-XX)`)
      or in PR comments/summary, never in commit subjects.
    - Finish all history tidying and push (using `--force-with-lease` when
