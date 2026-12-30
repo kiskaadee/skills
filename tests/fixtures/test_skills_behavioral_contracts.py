@@ -621,16 +621,20 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("mktemp -d", remote_md)
         self.assertIn("--empty --no-mirror --no-clone", remote_md)
 
-    def test_gitea_to_github_archive_precedes_mirror_sync(self):
-        """Proves gitea-to-github renames the archive, removes push_mirrors, attaches mirror, and verifies sync."""
+    def test_gitea_to_github_parity_precedes_archive_or_delete(self):
+        """Proves gitea-to-github verifies GitHub parity, disables push_mirrors, and gates archive/delete on confirmation."""
+        # Why: commit 3982bed removed the Gitea pull-mirror swap (--gitea-mirror / mirror-sync);
+        # parity verification and push_mirror cleanup must precede any archive/delete action.
         remote_md = (REPO_ROOT / "skills" / "gitea-to-github" / "references" / "remote-and-mirror.md").read_text()
+        parity_idx = remote_md.index("Verify GitHub Parity")
+        push_mirror_idx = remote_md.index("GET/DELETE /api/v1/repos/{owner}/{repo}/push_mirrors")
         archive_idx = remote_md.index("-archive-YYYYMMDDHHMMSS")
-        push_mirror_del_idx = remote_md.index("push_mirrors/{remote_name}")
-        mirror_idx = remote_md.index("--gitea-mirror")
-        sync_idx = remote_md.index("mirror-sync")
-        self.assertLess(archive_idx, push_mirror_del_idx, "Archive rename must include push_mirrors cleanup")
-        self.assertLess(push_mirror_del_idx, mirror_idx, "push_mirrors removal must precede --gitea-mirror attachment")
-        self.assertLess(mirror_idx, sync_idx, "Mirror attachment must precede mirror-sync verification")
+        confirm_idx = remote_md.index("explicit user confirmation")
+        self.assertLess(parity_idx, push_mirror_idx, "GitHub parity check must precede push_mirrors cleanup")
+        self.assertLess(push_mirror_idx, archive_idx, "push_mirrors cleanup must precede archive rename")
+        self.assertLess(archive_idx, confirm_idx, "Archive/delete must be gated on explicit user confirmation")
+        self.assertNotIn("--gitea-mirror", remote_md)
+        self.assertNotIn("mirror-sync", remote_md)
 
     def test_gitea_to_github_ci_workflow_migration(self):
         """Proves ci-and-contracts.md covers .gitea -> .github workflow translation and public self-hosted guard."""
@@ -657,9 +661,12 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("gitea-to-github", gt_usage_skill)
 
     def test_profile_agents_gitea_origin_session_check(self):
-        """Proves profile/AGENTS.md documents Gitea pull mirroring and local session-start check with sovereign opt-out."""
+        """Proves profile/AGENTS.md documents the zero-network local session-start Gitea-origin check with sovereign opt-out."""
+        # Why: commit 4190a64 replaced the old new-repo prose bullet containing "Gitea pull mirroring"
+        # with the Installed CLI toolkit table; assert the session-start check phrases directly.
         profile_agents = (REPO_ROOT / "profile" / "AGENTS.md").read_text()
-        self.assertIn("Gitea pull mirroring", profile_agents)
+        self.assertIn("Session-start Gitea-origin check (zero-network, local only)", profile_agents)
+        self.assertIn("git remote get-url origin", profile_agents)
         self.assertIn("/gitea-to-github", profile_agents)
         self.assertIn("forge: gitea", profile_agents)
         self.assertIn("git config --bool gitea.sovereign", profile_agents)
