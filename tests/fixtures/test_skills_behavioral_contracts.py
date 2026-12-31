@@ -43,6 +43,7 @@ EXPECTED_SKILLS = [
     "practice",
     "projects",
     "reconcile-docs",
+    "release",
     "repo-guide",
     "tdd",
     "verify",
@@ -768,6 +769,30 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
 
         # Why: pruning on post-merge pull prevents deleted PR branches from lingering locally as stale remotes/origin/* refs.
         self.assertIn("git pull --ff-only --prune origin main", closeout_md)
+
+    def test_release_two_phase_and_irreversible_gate_contract(self):
+        """Proves release enforces manual-only invocation, two-phase audit/publish flow, and irreversible tag/release gates."""
+        skill_md = (REPO_ROOT / "skills" / "release" / "SKILL.md").read_text()
+        checklist_md = (REPO_ROOT / "skills" / "release" / "references" / "release-checklist.md").read_text()
+
+        # Why: cutting tags and GitHub Releases is irreversible, so release must stay manual-only,
+        # route through commits.md for Phase A prep, and verify tag uniqueness and published URLs in Phase B.
+        self.assertIn("disable-model-invocation: true", skill_md)
+        self.assertIn("references/release-checklist.md", skill_md)
+        self.assertIn("../git-manager/references/commits.md", skill_md)
+        self.assertIn("Phase A", skill_md)
+        self.assertIn("Phase B", skill_md)
+        self.assertIn("git tag -a", skill_md)
+        self.assertIn("gh release create", skill_md)
+        self.assertNotIn("—", skill_md)
+        self.assertNotIn("–", skill_md)
+
+        self.assertIn("git ls-remote --tags", checklist_md)
+        self.assertIn("gh release view", checklist_md)
+        self.assertIn("milestones", checklist_md)
+        self.assertNotIn("—", checklist_md)
+        self.assertNotIn("–", checklist_md)
+        self.assertNotIn("/home/", checklist_md)
 
 
 if __name__ == "__main__":
