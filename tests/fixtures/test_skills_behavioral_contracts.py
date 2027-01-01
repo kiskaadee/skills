@@ -37,6 +37,7 @@ EXPECTED_SKILLS = [
     "git-manager",
     "gitea-to-github",
     "gt-usage",
+    "hamlet",
     "implement",
     "inspect-flake-update",
     "nix-devshell",
@@ -824,6 +825,22 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("--parent", projects_skill)
 
         self.assertIn('--assignee "@me"', pr_md)
+
+    def test_hamlet_adversarial_do_nothing_contract(self):
+        """Proves hamlet enforces manual-only invocation, read-only baseline verification, 4 verdicts, and revisit conditions."""
+        hamlet_md = (REPO_ROOT / "skills" / "hamlet" / "SKILL.md").read_text()
+
+        # Why: hamlet is a manual pre-commitment circuit-breaker against LLM anchoring;
+        # it must stay read-only, check real repo state, emit one verdict, and state a revisit trigger.
+        self.assertIn("disable-model-invocation: true", hamlet_md)
+        self.assertIn("strictly read-only", hamlet_md.lower())
+        self.assertIn("baseline", hamlet_md.lower())
+        for verdict in ("Implement", "Do nothing", "Defer pending evidence", "Reduce scope"):
+            self.assertIn(verdict, hamlet_md)
+        self.assertIn("Revisit condition", hamlet_md)
+        self.assertNotIn("—", hamlet_md)
+        self.assertNotIn("–", hamlet_md)
+        self.assertNotIn("/home/", hamlet_md)
 
 
 if __name__ == "__main__":
