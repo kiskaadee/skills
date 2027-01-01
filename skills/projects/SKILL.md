@@ -47,7 +47,9 @@ description: >-
 6. **Execute GitHub operations.** Before running Projects v2 or milestone
    mutations, read
    [references/github-projects-v2.md](references/github-projects-v2.md). Use
-   `gh issue`, REST `gh api repos/{owner}/{repo}/milestones`, and `gh api graphql`
+   `gh issue` (applying `--assignee "@me"`, `--type`, existing domain labels,
+   and `--blocked-by`/`--parent` when dependencies exist), REST
+   `gh api repos/{owner}/{repo}/milestones`, and `gh api graphql`
    (`owner.projectV2` onboarding, `issue.projectItems` status updates, `DATE`
    fields). Resolve all IDs dynamically; never hardcode or guess Node IDs or
    construct `/milestone/1`.

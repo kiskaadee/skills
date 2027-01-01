@@ -794,6 +794,28 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertNotIn("–", checklist_md)
         self.assertNotIn("/home/", checklist_md)
 
+    def test_issue_and_pr_metadata_defaults_contract(self):
+        """Proves projects and implement apply native assignee, type, relationship, and domain-label defaults."""
+        v2_md = (REPO_ROOT / "skills" / "projects" / "references" / "github-projects-v2.md").read_text()
+        projects_skill = (REPO_ROOT / "skills" / "projects" / "SKILL.md").read_text()
+        pr_md = (REPO_ROOT / "skills" / "implement" / "references" / "pr-and-drift.md").read_text()
+
+        # Why: native gh metadata flags unlock github.com/issues/assigned, clean Type pills,
+        # and real dependency graphs without GraphQL Issue Fields bloat.
+        self.assertIn('--assignee "@me"', v2_md)
+        self.assertIn("--type", v2_md)
+        self.assertIn("gh label list", v2_md)
+        self.assertIn("--blocked-by", v2_md)
+        self.assertIn("--parent", v2_md)
+        self.assertIn("opt-in", v2_md.lower())
+
+        self.assertIn('--assignee "@me"', projects_skill)
+        self.assertIn("--type", projects_skill)
+        self.assertIn("--blocked-by", projects_skill)
+        self.assertIn("--parent", projects_skill)
+
+        self.assertIn('--assignee "@me"', pr_md)
+
 
 if __name__ == "__main__":
     unittest.main()

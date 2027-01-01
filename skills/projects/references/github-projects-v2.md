@@ -195,10 +195,37 @@ gh api repos/{owner}/{repo}/milestones -X POST \
 # Update or close a milestone (use dynamically queried milestone number)
 gh api repos/{owner}/{repo}/milestones/<milestone_number> -X PATCH \
   -f state="closed"
+```
 
-# Create an issue attached to a milestone and verify returned URL
+### Issue Metadata Defaults (All Tiers)
+
+Apply these native `gh` CLI defaults whenever creating issues (unless the user
+explicitly overrides them):
+- **Assignee**: always pass `--assignee "@me"` unless the user names another
+  assignee or explicitly requests an unassigned issue.
+- **Issue Type**: pass `--type "<Feature|Bug|Task>"` (mapping `feat` ->
+  `Feature`, `fix` -> `Bug`, `chore`/`docs`/`refactor`/`test` -> `Task`) when
+  supported by the repository; omit gracefully if Issue Types are disabled.
+- **Labels**: inspect existing repository labels read-only (`gh label list`)
+  and apply only existing domain/area labels. Do not duplicate Issue Type with
+  `bug`/`enhancement` labels, and never silently create new labels without user
+  approval.
+- **Relationships**: wire native `--blocked-by`, `--blocking`, and `--parent`
+  edges (on `gh issue create`, or later via `gh issue edit --add-blocked-by` /
+  `--add-blocking` / `--parent`) whenever real slice dependencies or
+  parent/sub-issue hierarchy exist. Never invent links on independent issues.
+- **Issue Fields (`Priority`, `Effort`, `Start date`, `Target date`)**: opt-in
+  only. Do not populate them unless explicitly requested.
+
+```bash
+# Create an issue with default metadata and verify returned URL
 gh issue create \
   --title "<Issue Title>" \
   --body-file <issue-body.md> \
-  --milestone "<Milestone Title>"
+  --assignee "@me" \
+  --type "<Feature|Bug|Task>" \
+  [--label "<domain-label>"] \
+  [--milestone "<Milestone Title>"] \
+  [--blocked-by <nums>] \
+  [--parent <num>]
 ```

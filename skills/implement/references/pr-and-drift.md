@@ -29,10 +29,14 @@ Sole owner of the Draft PR body template, rework sync rules, and the fixed-forma
 2. Check for an existing PR on the current branch (`gh pr view --json number,url,isDraft`).
 3. **New Draft PR** (no PR exists yet):
    ```bash
-   gh pr create --draft --title "<Conventional PR Title>" --body-file <pr-body.md> [--milestone "<issue-milestone>"]
+   gh pr create --draft --title "<Conventional PR Title>" --body-file <pr-body.md> --assignee "@me" [--label "<domain-label>"] [--milestone "<issue-milestone>"]
    ```
    - Never open a ready-for-review PR directly from `implement`; always pass
      `--draft`.
+   - Pass `--assignee "@me"` unless the user specifies another assignee or
+     requests unassigned. Inherit existing domain labels from the linked issue
+     when present (skipping labels that duplicate Issue Type such as `bug` or
+     `enhancement`).
    - If the target issue belongs to a milestone (`gh issue view <N> --json milestone`),
      pass `--milestone "<issue-milestone>"` so the Draft PR inherits it.
 4. **Rework Sync** (an open Draft PR already exists):
