@@ -79,8 +79,22 @@ explicit merge authorization.
      (always write the merge commit message explicitly instead of using
      GitHub's stitched default).
    - Sync local `main` and prune deleted PR refs:
-     `git switch main && git pull --ff-only --prune origin main` so deleted PR
-     branches do not linger locally as stale `remotes/origin/*` refs.
+     `git switch main && git pull --ff-only origin main && git fetch --prune origin`
+     (passing an explicit `main` refspec to `git pull --prune` only prunes
+     `main`; `git fetch --prune origin` removes deleted `remotes/origin/*` PR
+     branches).
+   - **Linked worktree closeout** (when `$(git rev-parse --git-dir)` !=
+     `$(git rev-parse --git-common-dir)`): `gh pr merge --delete-branch` and
+     `git switch main` fail inside a linked worktree because `main` is checked
+     out at the primary root. Merge without `--delete-branch`
+     (`gh pr merge <pr-number> --merge`, or `--rebase`/`--squash` per
+     `merge_strategy:`), resolve the primary root from
+     `git worktree list --porcelain`, sync primary `main`
+     (`git -C <primary> pull --ff-only origin main && git -C <primary> fetch --prune origin`),
+     confirm the linked worktree is clean (`git -C <wt> status --short`), remove
+     it (`git -C <primary> worktree remove <wt>`), and delete the merged branch
+     (`git -C <primary> branch -d <branch>`). Never run `worktree remove --force`
+     without explicit human confirmation.
 2. Move the linked issue card `Review -> Completed` directly via
    `issue.projectItems` per
    [github-projects-v2.md](../../projects/references/github-projects-v2.md)

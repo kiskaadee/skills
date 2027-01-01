@@ -764,11 +764,20 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("git-manager", steps_norm)
 
     def test_verify_post_merge_prunes_stale_remote_refs(self):
-        """Proves verify post-merge closeout prunes stale remote-tracking refs."""
+        """Proves verify prunes stale remote refs with fetch --prune, supports linked worktrees, and worktrees.md uses .internal/worktrees/."""
         closeout_md = (REPO_ROOT / "skills" / "verify" / "references" / "closeout-and-abort.md").read_text()
+        worktrees_md = (REPO_ROOT / "skills" / "git-manager" / "references" / "worktrees.md").read_text()
 
-        # Why: pruning on post-merge pull prevents deleted PR branches from lingering locally as stale remotes/origin/* refs.
-        self.assertIn("git pull --ff-only --prune origin main", closeout_md)
+        # Why: git pull --prune origin main scopes pruning to main only; git fetch --prune origin
+        # actually removes deleted PR branches under remotes/origin/*.
+        self.assertIn("git fetch --prune origin", closeout_md)
+        self.assertNotIn("git pull --ff-only --prune origin main", closeout_md)
+        # Linked worktrees cannot run gh pr merge --delete-branch / git switch main locally.
+        self.assertIn("--git-common-dir", closeout_md)
+        self.assertIn("worktree remove", closeout_md)
+        # Standardized ignored path avoids redundant .worktrees/ or non-hidden trees/ folders.
+        self.assertIn(".internal/worktrees/", worktrees_md)
+        self.assertIn("trees/", worktrees_md)
 
     def test_release_two_phase_and_irreversible_gate_contract(self):
         """Proves release enforces manual-only invocation, two-phase audit/publish flow, and irreversible tag/release gates."""

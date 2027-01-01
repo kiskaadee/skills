@@ -8,19 +8,20 @@ Reference for `git-manager`. Manage isolated working trees linked to the same un
 - Evaluating a PR branch while keeping current development intact.
 
 ## Path Conventions
-- Place worktrees outside the primary repository directory (for example, `../<repo>-<feature>` or in a dedicated sibling directory), or under an ignored `.worktrees/` directory.
-- Never nest a worktree inside a tracked source directory.
+- Default in-repo path: `<repo>/.internal/worktrees/<branch>` (reuses the repo's gitignored `.internal/` directory; verify `.internal/` is in `.gitignore` before creating a worktree there).
+- External sibling alternative: `../<repo>-<feature>` when opening a separate workspace window or avoiding ancestor-directory config/module inheritance (such as root `node_modules/`).
+- Never nest a worktree inside a tracked source directory or a non-hidden top-level folder (such as `trees/`).
 
 ## Core Operations
 
 ### 1. Add Worktree
 - For an existing branch:
   ```sh
-  git worktree add ../<repo>-<branch> <branch>
+  git worktree add .internal/worktrees/<branch> <branch>
   ```
 - For a new branch off current base:
   ```sh
-  git worktree add -b feat/<name> ../<repo>-<feature> <base-ref>
+  git worktree add -b feat/<name> .internal/worktrees/feat/<name> <base-ref>
   ```
 
 ### 2. Inspect Worktrees
