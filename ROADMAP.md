@@ -4,7 +4,7 @@ Intentional future direction and completed milestones for `kiskaadee/skills`.
 
 ## Current Direction
 
-Maintain a minimal, high-signal 19-skill ecosystem with deterministic verification (`tests/fixtures/`), dual-harness installation (`Antigravity` and `OpenCode`), and strict separation between `delivery` automation and `learning` mode.
+Maintain a minimal, high-signal 20-skill ecosystem with deterministic verification (`tests/fixtures/`), dual-harness installation (`Antigravity` and `OpenCode`), and strict separation between `delivery` automation and `learning` mode.
 
 ## Near Term
 
@@ -21,6 +21,8 @@ Maintain a minimal, high-signal 19-skill ecosystem with deterministic verificati
 
 ## Completed
 
+- **2027-01-01 (`c7bd685`)**: Added manual-only `/hamlet` adversarial option-vs-do-nothing review skill (`skills/hamlet/SKILL.md`, 42 lines) and registered it in `install.sh` and `tests/fixtures/` (`49/49` passing).
+- **2027-01-01 (`b41f346`)**: Switched repository license from Unlicense to MIT (`Copyright (c) 2026-2027 kiskaadee`), removed duplicate `UNLICENSE.md`, and updated `README.md`.
 - **2027-01-01 (`f6f13f2`)**: Standardized `.internal/worktrees/<branch>` (banning non-hidden `trees/`), switched `verify` post-merge sync to `git fetch --prune origin`, and added linked-worktree merge closeout.
 - **2027-01-01 (`7bcf3bb`)**: Defaulted GitHub issue/PR metadata in `projects` and `implement` (`--assignee "@me"`, `--type`, existing domain labels, native `--blocked-by`/`--parent`, opt-in-only Issue Fields).
 - **2026-12-31 (`4bfbf18`)**: Added manual-only `/release` two-phase GitHub release skill (`skills/release/`) and registered it in `install.sh` and `tests/fixtures/` (`47/47` passing).
