@@ -192,4 +192,4 @@ For long-term design principles guiding automated delivery and verification exte
 
 ## License
 
-Released into the public domain under the [Unlicense](UNLICENSE.md).
+Licensed under the [MIT License](LICENSE).
