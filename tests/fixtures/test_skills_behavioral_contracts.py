@@ -736,11 +736,13 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("force-push", history_md)
         self.assertIn("explicit `yes`", history_md)
 
-        # implement pr-and-drift.md: rework cleanup before final code-review
-        self.assertIn("git commit --fixup=<target-sha>", pr_md)
-        self.assertIn("--autosquash", pr_md)
-        self.assertIn("--force-with-lease", pr_md)
+        # implement pr-and-drift.md: standalone domain-named rework commits before final code-review
+        self.assertNotIn("git commit --fixup", pr_md)
+        self.assertNotIn("--autosquash", pr_md)
+        self.assertNotIn("--force-with-lease", pr_md)
+        self.assertIn("standalone domain-named", pr_md)
         self.assertIn("before* routing back to `code-review`", pr_md)
+        self.assertIn("git push", pr_md)
 
         # verify closeout-and-abort.md: merge_strategy override + --merge default
         self.assertIn("merge_strategy:", closeout_md)
@@ -753,12 +755,13 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         pr_md = (REPO_ROOT / "skills" / "implement" / "references" / "pr-and-drift.md").read_text()
 
         # Why: implement must load commit conventions directly before committing instead of relying on memory,
-        # and parallel worker file-ownership splits must not fragment git history into artificial commit boundaries.
+        # and parallel worker file-ownership splits must not become commit boundaries even when appending
+        # standalone rework commits (group changes by target domain instead).
         self.assertIn("../git-manager/references/commits.md", impl_skill)
         pr_lower = pr_md.lower()
         self.assertIn("worker", pr_lower)
         self.assertIn("commit boundaries", pr_lower)
-        self.assertIn("--fixup", pr_md)
+        self.assertIn("target domain", pr_lower)
 
     def test_reconcile_docs_no_direct_git_mutations(self):
         """Proves reconcile-docs forbids direct git branching/committing and delegates to git-manager in Steps."""
