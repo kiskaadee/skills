@@ -7,15 +7,14 @@ Rules for rewriting or combining history. Read before any of these operations.
 - Don't squash a meaningful sequence (foundation, feature, tests, docs) into one giant commit.
 
 ## Rebase
-- Fine on local or solo working/slice branches (`!= main`/`master`) to keep history linear and tidy before final review.
-- Never rebase or force-push `main`/`master` or a branch others may have pulled without my explicit OK.
+- Fine on local unshared branches (`!= main`/`master`) to keep history linear and tidy before final review.
+- Never rebase a branch others may have pulled, or force-push any remote branch (`git push --force` or `git push --force-with-lease`), without explicit OK.
 - On conflicts: stop immediately. Inspect `git status --short` and conflicting hunks. Never guess resolution. Offer `git rebase --abort` to return cleanly to prior state if resolution is uncertain.
 
-## Fixup and Autosquash (Rework Cleanup)
-- **Same-branch defect or omission (`--fixup`)**: When a review finding fixes a bug, leak, naming mistake, or missing test introduced by an earlier commit on the same PR branch, commit it with `git commit --fixup=<target-sha>` and fold via `GIT_SEQUENCE_EDITOR=: git rebase -i --autosquash <merge-base>` so `main` never records a broken intermediate commit.
-- **Distinct logical step (standalone commit)**: When a finding is a self-contained refactor, removal of pre-existing dead code from `main`, or new test infrastructure, keep it as its own domain-named commit per [commits.md](commits.md).
-- **Timing**: Finish all history cleanup and push *before* final `code-review`, because `verify` enforces exact `head_sha` provenance against `cr-review-meta`.
-- **Autonomous `--force-with-lease` boundary (`delivery` mode)**: Permitted on the active solo working/slice branch (`!= main`/`master`) when zero conflicts occur, relevant checks pass, and (for pure splitting, rewording, or autosquashing) `git diff <pre-rebase-head> HEAD` is empty. Always pause for explicit `yes` on bare `--force`, `main`/`master`, shared/multi-author branches, conflicts, intentional commit/hunk drops, or `learning` mode.
+## Rework Commits (Append Standalone by Default)
+- **Standalone commits (default)**: During PR rework, append clean standalone domain-named commits per [commits.md](commits.md) (`why`-focused bullets, `Refs: #<pr> (CR-XX)` trailers) so historical context is preserved, commit messages remain faithful to their diffs, and PR review threads stay anchored.
+- **Squash / `--autosquash` (opt-in only)**: Only squash or autosquash when the user explicitly requests it. If the user requests squashing commits, rewrite the resulting commit message so it accurately describes the full combined diff.
+- **Force-push gate**: Require an explicit `yes` before any force-push (`git push --force` or `git push --force-with-lease`) on any branch.
 
 ## Cherry-pick
 1. Inspect the source commit and what it depends on, and confirm approval with the user per `profile/AGENTS.md` before executing.
@@ -35,7 +34,6 @@ Rules for rewriting or combining history. Read before any of these operations.
 ## Reset and restore
 - **Safe** (keeps file contents): `git restore --staged <file>`, `git reset --soft <ref>`.
 - **Destructive** (discards work): `git restore <file>`, `git reset --hard`, `git clean -fd`,
-  bare `git push --force`, shared-branch or `main`/`master` force-push.
+  `force-push` (including `--force-with-lease`).
 - Never run a destructive command without telling me exactly what would be lost and getting an
-  explicit yes. (For solo working/slice branch `--force-with-lease` cleanup in `delivery` mode,
-  see **Fixup and Autosquash** above.)
+  explicit yes.
