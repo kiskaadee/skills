@@ -855,6 +855,29 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertNotIn("–", hamlet_md)
         self.assertNotIn("/home/", hamlet_md)
 
+    def test_diagnose_post_mortem_regression_and_guard_prompt(self):
+        """Proves diagnose prompts for regression tests and guards on escaped defects while skipping transient env hiccups."""
+        diagnose_md = (REPO_ROOT / "skills" / "diagnose" / "SKILL.md").read_text()
+        diagnose_norm = " ".join(diagnose_md.lower().split())
+
+        # Why: per delivery-pragma.md §4 / Issue #5, escaped defects must feed back into
+        # a regression test and a pipeline or contract guard without adding ceremony to
+        # transient or one-off environment hiccups.
+        self.assertIn("escaped defect", diagnose_norm)
+        self.assertIn("regression test", diagnose_norm)
+        self.assertRegex(diagnose_norm, r"pipeline.{0,20}guard")
+
+        self.assertRegex(diagnose_norm, r"transient|one-off")
+        self.assertIn("environment", diagnose_norm)
+
+        hands_off_match = re.search(r"## Hands off to\n(.*?)(?=\n## |\Z)", diagnose_md, re.DOTALL)
+        self.assertIsNotNone(hands_off_match, "diagnose/SKILL.md must contain a '## Hands off to' section")
+        self.assertRegex(hands_off_match.group(1), r"\btdd\b")
+
+        self.assertNotIn("—", diagnose_md)
+        self.assertNotIn("–", diagnose_md)
+        self.assertNotIn("/home/", diagnose_md)
+
 
 if __name__ == "__main__":
     unittest.main()
