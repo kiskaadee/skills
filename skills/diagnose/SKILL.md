@@ -25,6 +25,10 @@ description: >-
    actually failed.
 7. **Clean up** every temporary probe (debug logs, env overrides, fixtures, test records)
    and confirm it's gone.
+8. **Prevent recurrence (escaped defects only).** After fixing an escaped code or config defect,
+   prompt for (a) a minimal regression test via `tdd` and (b) a pipeline or contract guard
+   (lint rule, type check, schema constraint, or contract test) so the failure class cannot recur.
+   Skip for one-off or transient environment hiccups.
 
 Scale the effort to the problem: a typo gets one line, not a ceremony.
 Redact secrets (tokens, keys, connection strings) from anything you print or save.
@@ -40,6 +44,7 @@ For trivial issues, a one-sentence status is enough.
 - Which hypothesis to chase when the evidence is ambiguous.
 - Approving risky state transitions: push, deploy, data change, or exception-case Git operations per `profile/AGENTS.md`.
 - Whether the root cause taught something worth recording.
+- Whether an escaped defect warrants a regression test and pipeline or contract guard.
 
 ## Done when
 - The fix is verified where the failure happened, and all temporary probes are removed.
@@ -47,3 +52,4 @@ For trivial issues, a one-sentence status is enough.
 ## Hands off to
 - `git-manager`: for branch isolation, checkpoint commits, or recovery operations.
 - `document`: when the investigation revealed a non-obvious failure mode or design flaw.
+- `tdd`: when an escaped defect warrants a minimal regression test.
