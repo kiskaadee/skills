@@ -22,15 +22,8 @@ whether I really understood something), don't make it for me:
     consequence, consequential or destructive actions are never collapsed into a blanket
     "approve all", and I can uncheck or revise individual items.
 - **Consequential and destructive boundary**: Destructive operations (`reset --hard`,
-  `restore <file>`, `clean -fd`, bare `git push --force`, shared-branch or `main`/`master`
-  force-push, deleting worktrees with uncommitted changes) always require an explicit yes with
-  impact described first.
-  - **Narrow `--force-with-lease` exception (`delivery` mode)**: `git rebase` (including
-    `--autosquash`) and `git push --force-with-lease` are permitted autonomously on the active
-    solo working/slice branch (`!= main`/`master`) when tidying commits or folding rework fixups,
-    provided checks pass (and `git diff <pre-rebase-head> HEAD` is empty for pure history
-    rewrites) and zero conflicts occur. Never use bare `--force`; always pause on conflicts,
-    intentional commit/hunk drops, shared/multi-author branches, `main`/`master`, or `learning` mode.
+  `restore <file>`, `clean -fd`, `force-push`, including `--force-with-lease`, deleting
+  worktrees with uncommitted changes) always require an explicit yes with impact described first.
 - **Modal restraint**: Use the `ask-question` tool only when a structured interactive
   selection is truly helpful; otherwise present the options in clear markdown prose.
 
@@ -48,10 +41,7 @@ whether I really understood something), don't make it for me:
 - Commit messages must be explicit for reviewers: for any commit touching multiple files or
   non-trivial behavior, always include a structured body with `-` bullets stating what changed
   and why per area (never a subject-only commit).
-- Never run destructive git (`reset --hard`, `restore <file>`, `clean -fd`, bare
-  `git push --force`, shared-branch or `main`/`master` force-push) without my explicit yes.
-  The narrow autonomous `--force-with-lease` exception above applies only to solo working/slice
-  branches in `delivery` mode.
+- Never run destructive git (`reset --hard`, `restore <file>`, `clean -fd`, `force-push`, including `--force-with-lease`) without my explicit yes.
 - Redact secrets (tokens, keys, passwords, connection strings) from anything you print or save.
 
 ## Session mode

@@ -706,11 +706,19 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("Copyright (c) 2026 Hermes Agent + Luka", prov_md)
 
     def test_clean_commit_history_rework_and_merge_strategy_contracts(self):
-        """Proves clean commit message rules, fixup/autosquash rework cleanup, narrowed --force-with-lease, and merge-default PR closeout."""
+        """Proves clean commit message rules, standalone rework commits (opt-in autosquash), explicit-yes force-push gate, and merge-default PR closeout."""
+        profile_agents = (REPO_ROOT / "profile" / "AGENTS.md").read_text()
         commits_md = (REPO_ROOT / "skills" / "git-manager" / "references" / "commits.md").read_text()
         history_md = (REPO_ROOT / "skills" / "git-manager" / "references" / "history-editing.md").read_text()
         pr_md = (REPO_ROOT / "skills" / "implement" / "references" / "pr-and-drift.md").read_text()
         closeout_md = (REPO_ROOT / "skills" / "verify" / "references" / "closeout-and-abort.md").read_text()
+
+        # Why: automatic fixup/autosquash discarded fixup messages and left stale parent commit
+        # messages (e.g. fc5fd39), so rework defaults to standalone domain-named commits and
+        # force-push requires an explicit yes without an autonomous --force-with-lease exception.
+        self.assertNotIn("Narrow `--force-with-lease` exception", profile_agents)
+        self.assertNotIn("permitted autonomously", profile_agents)
+        self.assertIn("force-push", profile_agents)
 
         # commits.md: ban process subjects, require why in body, trailers, contrastive example
         self.assertIn("Subject describes code, never process.", commits_md)
@@ -719,18 +727,22 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         self.assertIn("resolve_credential_source", commits_md)
         self.assertIn("SubscriberConfig::resolve_credential", commits_md)
 
-        # history-editing.md: fixup/autosquash + autonomous --force-with-lease boundaries
-        self.assertIn("--fixup=<target-sha>", history_md)
-        self.assertIn("--autosquash", history_md)
-        self.assertIn("--force-with-lease", history_md)
-        self.assertIn("git diff <pre-rebase-head> HEAD", history_md)
-        self.assertIn("zero conflicts occur", history_md)
+        # history-editing.md: standalone rework commits, opt-in autosquash, explicit-yes force-push gate
+        self.assertNotIn("--fixup=<target-sha>", history_md)
+        self.assertNotIn("Autonomous `--force-with-lease`", history_md)
+        self.assertIn("standalone domain-named commits", history_md)
+        self.assertIn("opt-in", history_md.lower())
+        self.assertIn("combined diff", history_md.lower())
+        self.assertIn("force-push", history_md)
+        self.assertIn("explicit `yes`", history_md)
 
-        # implement pr-and-drift.md: rework cleanup before final code-review
-        self.assertIn("git commit --fixup=<target-sha>", pr_md)
-        self.assertIn("--autosquash", pr_md)
-        self.assertIn("--force-with-lease", pr_md)
+        # implement pr-and-drift.md: standalone domain-named rework commits before final code-review
+        self.assertNotIn("git commit --fixup", pr_md)
+        self.assertNotIn("--autosquash", pr_md)
+        self.assertNotIn("--force-with-lease", pr_md)
+        self.assertIn("standalone domain-named", pr_md)
         self.assertIn("before* routing back to `code-review`", pr_md)
+        self.assertIn("git push", pr_md)
 
         # verify closeout-and-abort.md: merge_strategy override + --merge default
         self.assertIn("merge_strategy:", closeout_md)
@@ -743,12 +755,13 @@ class TestSkillsBehavioralContracts(unittest.TestCase):
         pr_md = (REPO_ROOT / "skills" / "implement" / "references" / "pr-and-drift.md").read_text()
 
         # Why: implement must load commit conventions directly before committing instead of relying on memory,
-        # and parallel worker file-ownership splits must not fragment git history into artificial commit boundaries.
+        # and parallel worker file-ownership splits must not become commit boundaries even when appending
+        # standalone rework commits (group changes by target domain instead).
         self.assertIn("../git-manager/references/commits.md", impl_skill)
         pr_lower = pr_md.lower()
         self.assertIn("worker", pr_lower)
         self.assertIn("commit boundaries", pr_lower)
-        self.assertIn("--fixup", pr_md)
+        self.assertIn("target domain", pr_lower)
 
     def test_reconcile_docs_no_direct_git_mutations(self):
         """Proves reconcile-docs forbids direct git branching/committing and delegates to git-manager in Steps."""
